@@ -18,7 +18,7 @@ describe.skipIf(!sqlite)('sitemap.xml', () => {
     return [...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((match) => match[1] ?? '');
   }
 
-  it('lists every section, the Academic Activities and Our People pages, visible people, published events and reviewed courses, once each', async () => {
+  it('lists every section, the Academic Activities and Our People pages, the application form, visible people, published events and reviewed courses, once each', async () => {
     test.d1.exec(`
       INSERT INTO people (id, section, position, name_zh, name_en, visible, created_at, updated_at) VALUES
         ('per_wang', 'presidium', 'president', '王会长', 'Wang Hui', 1, '2026-09-01T00:00:00.000Z', '2026-09-05T00:00:00.000Z'),
@@ -47,6 +47,7 @@ describe.skipIf(!sqlite)('sitemap.xml', () => {
       'https://utmmsc.com/people/presidium',
       'https://utmmsc.com/people/departments',
       'https://utmmsc.com/people/advisors',
+      'https://utmmsc.com/apply',
       'https://utmmsc.com/people/per_wang',
       'https://utmmsc.com/events/2026-10-mid-autumn',
       'https://utmmsc.com/reviews/csc108h5',
@@ -55,6 +56,7 @@ describe.skipIf(!sqlite)('sitemap.xml', () => {
     expect(xml).toContain('<loc>https://utmmsc.com/reviews/csc108h5</loc>\n    <lastmod>2026-10-12T00:00:00.000Z</lastmod>');
     expect(xml).not.toContain('xhtml');
     expect(xml).not.toContain('/en/');
+    expect(xml).not.toContain('/apply/sent');
     expect(xml).toContain('<loc>https://utmmsc.com/people/per_wang</loc>\n    <lastmod>2026-09-05T00:00:00.000Z</lastmod>');
     expect(xml.match(/<lastmod>/g)).toHaveLength(3);
   });

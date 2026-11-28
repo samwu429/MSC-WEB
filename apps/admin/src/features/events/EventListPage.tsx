@@ -8,9 +8,9 @@ import { LoadFailedNotice } from '../../shared/feedback/notices';
 import { LinkButton } from '../../shared/ui/Button';
 import { EmptyState, Spinner } from '../../shared/ui/feedback';
 import { SearchInput } from '../../shared/ui/fields';
+import { FilterButtons } from '../../shared/ui/FilterButtons';
 import { PageHeader } from '../../shared/ui/layout';
 import { EventRows } from './list/EventRows';
-import { FilterButtons } from './list/FilterButtons';
 import {
   ARCHIVE_FILTERS,
   CATEGORY_FILTERS,

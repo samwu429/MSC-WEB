@@ -2,10 +2,10 @@
  * The public site's single stylesheet. The look is an institutional event site: a utility bar over a white header,
  * a full-width photo banner, full-width bands of the logo's deep purple, bold sans-serif headings, and white pages
  * that alternate with a cool light grey carrying a trace of the purple. Gold, the logo's other colour, marks the
- * main actions and accents on purple. Pages use the class vocabulary below rather than inline styles (the content
- * security policy forbids inline style attributes on public pages).
+ * main actions and accents on purple, and one red (--red-700) marks answers a form needs fixed. Pages use the class
+ * vocabulary below rather than inline styles (the content security policy forbids inline style attributes on public pages).
  * 公开网站唯一的样式表。整体风格是机构活动网站：白色页眉上方有一条工具栏、通栏大图横幅、标志深紫色的通栏色带、加粗的无衬线标题，
- * 白色板块与带一点紫调的冷浅灰板块交替。标志的另一种颜色金色用于主要操作和紫色上的点缀。
+ * 白色板块与带一点紫调的冷浅灰板块交替。标志的另一种颜色金色用于主要操作和紫色上的点缀，唯一的红色（--red-700）标出表单中需要修改的回答。
  * 页面使用下面的类名，而不是行内样式（公开页面的内容安全策略禁止行内 style 属性）。
  *
  * Class vocabulary / 类名一览
@@ -13,6 +13,7 @@
  *   Navigation  .site-nav .site-nav__item .site-nav__link .site-nav__link--parent .site-nav__menu .site-nav__panel .site-nav__menu-link .mobile-nav .mobile-nav__panel .mobile-nav__sub
  *   Layout      .container .section .section--alt .section--tight .grid .grid--2 .grid--3 .split
  *   Headings    .section-head .eyebrow .section-title .section-lead .section-link .section-more (a quiet link under a lead) .page-hero .page-hero__title .page-hero__lead
+ *               .page-hero__more (a .doc-link under the hero's lead) .page-hero__actions (a .btn-row in the hero)
  *               (.meta, .notice, .tabs and .backlink inside the purple .page-hero get their own colours)
  *   Text        .lead .muted .prose .small .sr-only
  *   Chinese     .zh (a Chinese line under English in a heading or label) .zh-text (a Chinese paragraph under the English one)
@@ -40,8 +41,12 @@
  *   Footer      .site-footer .footer-grid .footer-brand .footer-col .footer-qr .footer-bottom .footer-bottom__row .footer-admin
  *   Member net  .mobile-note (beside member-network links) .topbar__note .cta-band__action
  *   Ended       .past-list .past-list__date .past-list__title .past-list__tag .ended-title .ended-lead .ended-list .ended-list__code .ended-list__name
- *   Docs        .doc-link (a small link to a PDF, such as the Code of Behaviour, or to the University's listing of UTMMSC)
- *   Misc        .notice .notice--integrity .notice__links (a row of links under a notice's text) .empty .cta-band .cta-band__inner .pager
+ *   Docs        .doc-link (a small bilingual link after an icon: a PDF such as the Code of Behaviour, the University's listing of UTMMSC, or another page)
+ *   Forms       .form (a form, or the notice in its place, at most 640px wide) .form__field .form__label .form__hint .form__error
+ *               .form__control (an input, select or textarea) .form__control--select .form__control--textarea .form__pair (two fields side by side from 641px)
+ *               .form__summary (the error summary, a .notice--error that takes the focus) .form__summary-title .form__summary-list
+ *               .form__note .form__note-more (who reads what is sent) .form__actions .form__trap (the honeypot, moved off-screen rather than hidden)
+ *   Misc        .notice .notice--integrity .notice--error .notice__links (a row of links under a notice's text) .empty .cta-band .cta-band__inner .pager
  *
  * Our People lists everyone as the same tile, one size per page set by --tile and --gap on .people-grid: 176px on
  * /people and the home page, 160px on tablets (a little less below 753px, so that four always fit on a line), two to
@@ -78,6 +83,7 @@ export const SITE_CSS = `
   --line: #e2e0e8;
   --line-strong: #cbc7d4;
   --zh: #9a96a3;
+  --red-700: #b42318;
   --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --container: 1200px;
@@ -478,6 +484,38 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
 .doc-link svg { flex: none; width: 15px; height: 15px; margin-top: 2px; }
 .page-hero .doc-link { color: var(--gold-500); }
 .notice strong { color: var(--purple-900); }
+.notice--error { background: #fdf0ef; border-left-color: var(--red-700); }
+.notice--error svg { color: var(--red-700); }
+.page-hero__more { margin-top: 16px; }
+.page-hero__actions { margin-top: 28px; }
+
+.form { display: grid; gap: 28px; max-width: 640px; }
+.form__field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.form__label { color: var(--ink); font-weight: 700; line-height: 1.35; }
+.form__label .zh { margin-top: 2px; font-size: 0.75rem; }
+.form__hint { color: var(--muted); font-size: 0.875rem; line-height: 1.45; }
+.form__error { color: var(--red-700); font-size: 0.9rem; font-weight: 700; line-height: 1.45; }
+.form__error .zh { color: var(--red-700); }
+.form__control { display: block; width: 100%; min-height: 44px; margin: 0; padding: 10px 12px; background: var(--white); border: 1px solid var(--muted); border-radius: 2px; color: var(--ink); font: inherit; font-size: 16px; line-height: 1.4; scroll-margin-top: 140px; }
+.form__control:focus { outline: 3px solid var(--gold-500); outline-offset: 2px; border-color: var(--purple-700); }
+.form__control[aria-invalid="true"] { border-color: var(--red-700); box-shadow: inset 0 0 0 1px var(--red-700); }
+.form__control--select { -webkit-appearance: none; appearance: none; padding-right: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b2a86' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 14px 14px; cursor: pointer; }
+.form__control--textarea { min-height: 200px; resize: vertical; line-height: 1.6; }
+.form__pair { display: grid; gap: 28px; }
+@media (min-width: 641px) {
+  .form__pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .form__pair .form__control { margin-top: auto; }
+}
+.form__summary:focus { outline: 3px solid var(--gold-500); outline-offset: 2px; }
+.form__summary-title { margin-bottom: 8px; color: var(--ink); font-size: 1.05rem; }
+.form__summary-list { display: grid; gap: 8px; list-style: none; }
+.form__summary-list a { color: var(--red-700); font-weight: 700; }
+.form__summary-list .zh { color: var(--red-700); }
+.form__note { display: flex; gap: 12px; padding: 18px 20px; background: var(--grey); color: var(--ink-soft); font-size: 0.9rem; line-height: 1.55; }
+.form__note svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--purple-700); }
+.form__note-more { margin-top: 10px; }
+.form__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.form__trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 
 .empty { padding: 40px 24px; background: var(--white); border: 1px dashed var(--line-strong); color: var(--muted); text-align: center; }
 .empty strong { display: block; margin-bottom: 6px; color: var(--ink-soft); font-size: 1.05rem; }
@@ -494,6 +532,7 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
 .cta-band .section-lead { max-width: 680px; color: var(--purple-900); }
 .cta-band .btn--ghost { border-color: var(--purple-900); color: var(--purple-900); }
 .cta-band .btn--ghost:hover { background: var(--purple-900); color: #fff; }
+.cta-band :focus-visible { outline-color: var(--purple-900); }
 @media (min-width: 860px) { .cta-band__inner { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
 
 .past-list { display: grid; gap: 2px 32px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); list-style: none; font-size: 0.9rem; }

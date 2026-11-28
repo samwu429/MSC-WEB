@@ -13,11 +13,7 @@ import {
   type WallTime,
 } from '@msc-web/content';
 import type { EventListFilter } from '../../../shared/api/endpoints';
-
-export interface FilterOption<T extends string> {
-  value: T | undefined;
-  label: string;
-}
+import type { FilterOption } from '../../../shared/ui/FilterButtons';
 
 /**
  * The category buttons: the two categories, and 兴趣课, which is not a category of its own but the academic events

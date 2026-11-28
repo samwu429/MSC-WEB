@@ -15,4 +15,5 @@ export const CHANGE_ENTITY_LABELS: Record<ChangeLogEntry['entity'], string> = {
   review_session: '复习场次',
   review_material: '复习资料',
   document: '公开文件',
+  application: '部门申请',
 };

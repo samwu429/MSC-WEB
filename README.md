@@ -8,14 +8,15 @@ UTMMSC 国语学者联盟的公开网站（https://utmmsc.com/），附带供干
 
 | Page | Address | Content |
 | --- | --- | --- |
-| Home | `/` | Introduction, upcoming events, this term's test reviews, the Honorary Advisors, sponsors, partners and partner clubs, how to join |
+| Home | `/` | Introduction, upcoming events, this term's test reviews, the Honorary Advisors, sponsors, partners and partner clubs, how to join, and while Department applications are open a button to the application form |
 | Events | `/events` | Academic and extracurricular activities, interest classes among them, upcoming and past, each with details and a photo gallery |
 | Academic Activities | `/academics` | The Academic Department's activities: this term's test reviews, the next interest classes, and a link to its talks and workshops among the academic events. The header's Academic Activities dropdown opens Test Reviews and Interest Classes, in that order, each on its own page |
 | Test Reviews | `/reviews` | Midterm and final reviews per course and term, with times, places, registration and materials. Each course has its own page (`/reviews/<course>`) |
 | Interest Classes | `/interest-classes` | Talks in Mandarin on topics many students are curious about, which follow no course: upcoming and past. An interest class is an academic event marked as one in the backend, so it is also listed under Events and has its page there (`/events/<slug>`) |
 | Our People | `/people` | Everyone, in the order of Article 4 of the constitution: the Presidium, the Department Leads (the Heads and Vice Heads of the five departments), and the Honorary Advisors. The header's Our People dropdown opens one group on its own page, in the same order: Presidium (`/people/presidium`), Department Leads (`/people/departments`), Honorary Advisors (`/people/advisors`). Each person opens to their own page with bio and contact links (`/people/<id>`) |
 | About | `/about` | The University's recognition of the Group with a link to its listing on the Student Organization Portal (also linked in every footer), mission, membership, structure, academic integrity, and the public records the constitution requires |
-| Backend | `/admin/` | Editing for all of the above, site copy, contact links, sponsors and partners, and the announcement bar |
+| Apply | `/apply` | The form for joining one of the five Departments: name, student number, U of T email, WeChat ID, a first and an optional second choice, and a short introduction. It is linked from the home page's join band while applications are open and from every footer; once sent, the student lands on `/apply/sent`. While applications are closed in the backend, the page says so instead |
+| Backend | `/admin/` | Editing for all of the above, site copy, contact links, sponsors and partners, the announcement bar and whether Department applications are open; reading the applications students send |
 
 The site has one version of every page, in English with the Chinese in small type beneath headings and text. Our People is English only. Old `/en/...` addresses redirect to the same page.
 
@@ -36,6 +37,10 @@ Officers sign in to `/admin/` with their member network account (the same email 
 | VP Finance, VP Supervision & Audit | Public documents |
 
 The table is `packages/content/src/access/site-permissions.ts`. Members without an office cannot open the backend.
+
+Department applications are read, not edited. The President, the Secretary-General, the Head of Technology and the system admin read and delete every application; the Heads of Academic, Publicity, Sponsorship and Events read only the applications whose first or second choice is their own Department. No one else can see them. An application is deleted automatically six months after it is sent.
+
+部门申请只能查看，不能编辑。主席、秘书长、科技部部长与系统管理员可以查看并删除所有申请；学术部、宣传部、赞助部与活动部部长只能查看第一或第二志愿为本部门的申请。其他人都看不到申请。申请在提交六个月后自动删除。
 
 ## Structure
 

@@ -65,6 +65,23 @@ describe('validateSiteSettings', () => {
     const result = validateSiteSettings({ ...DEFAULT_SITE_SETTINGS, contact: { ...DEFAULT_SITE_SETTINGS.contact, instagramUrl: 'javascript:alert(1)' } });
     expect(result.ok).toBe(false);
   });
+
+  it('opens Department applications by default, takes a closed switch, and keeps them open for a form that predates the switch', () => {
+    expect(DEFAULT_SITE_SETTINGS.applications).toEqual({ open: true });
+    expect(validateSiteSettings({ ...DEFAULT_SITE_SETTINGS, applications: { open: false } })).toEqual({
+      ok: true,
+      value: { ...DEFAULT_SITE_SETTINGS, applications: { open: false } },
+    });
+    const older: Partial<typeof DEFAULT_SITE_SETTINGS> = { ...DEFAULT_SITE_SETTINGS };
+    delete older.applications;
+    expect(validateSiteSettings(older)).toEqual({ ok: true, value: DEFAULT_SITE_SETTINGS });
+  });
+
+  it('refuses an applications switch that is not true or false', () => {
+    const result = validateSiteSettings({ ...DEFAULT_SITE_SETTINGS, applications: { open: 'no' } });
+    expect(result.ok).toBe(false);
+    if (!result.ok) expect(result.issues.map((issue) => issue.field)).toEqual(['applications.open']);
+  });
 });
 
 describe('readStoredSettings', () => {
@@ -89,6 +106,12 @@ describe('readStoredSettings', () => {
     const settings = readStoredSettings(JSON.stringify({ partners: { items } }));
     expect(settings.partners.items).toEqual(items);
     expect(settingsMediaKeys(settings)).toEqual([LOGO_KEY]);
+  });
+
+  it('keeps a closed applications switch and opens applications for a copy stored before the switch existed', () => {
+    expect(readStoredSettings(JSON.stringify({ applications: { open: false } })).applications.open).toBe(false);
+    expect(readStoredSettings(JSON.stringify({ hero: { tagline: { zh: '新标语', en: 'New' } } })).applications.open).toBe(true);
+    expect(readStoredSettings(JSON.stringify({ applications: { open: 'no' } })).applications.open).toBe(true);
   });
 
   it('keeps a stored image key', () => {

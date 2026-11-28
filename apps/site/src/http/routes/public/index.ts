@@ -1,9 +1,10 @@
 import { Hono } from 'hono';
 import { SITE_LOCALE } from '../../../pages/context';
-import { PEOPLE_PAGE_PATHS, legacyEnglishTarget } from '../../../pages/routing/paths';
+import { APPLY_PATH, APPLY_SENT_PATH, PEOPLE_PAGE_PATHS, legacyEnglishTarget } from '../../../pages/routing/paths';
 import type { AppEnv } from '../../context';
 import { aboutPage } from './handlers/about';
 import { academicsPage, interestClassesPage } from './handlers/academics';
+import { applyPage, applySentPage, submitApplication } from './handlers/apply';
 import { coursePage, reviewsPage } from './handlers/reviews';
 import { eventDetailPage, eventsPage } from './handlers/events';
 import { homePage } from './handlers/home';
@@ -28,6 +29,8 @@ export const PUBLIC_PAGES: readonly { path: string; handler: PageHandler }[] = [
   // 位于三个团体页面之后，因此 /people/presidium 等路径永远不会进入个人页面。
   { path: '/people/:id', handler: personPage },
   { path: '/about', handler: aboutPage },
+  { path: APPLY_PATH, handler: applyPage },
+  { path: APPLY_SENT_PATH, handler: applySentPage },
 ];
 
 export const publicRoutes = new Hono<AppEnv>();
@@ -46,3 +49,7 @@ publicRoutes.get('/en/*', (c) => {
 for (const page of PUBLIC_PAGES) {
   publicRoutes.get(page.path, (c) => page.handler(c, SITE_LOCALE));
 }
+
+// The one form a visitor sends: every other public route only reads.
+// 访问者提交的唯一表单：其他公开路由都只读取。
+publicRoutes.post(APPLY_PATH, (c) => submitApplication(c, SITE_LOCALE));

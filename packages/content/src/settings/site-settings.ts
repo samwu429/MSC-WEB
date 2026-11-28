@@ -4,10 +4,10 @@ import { readBoolean, readEnum, readLocalizedText, readOptionalEmail, readOption
 
 /**
  * Site-wide copy and contact details that officers edit in one form: the home page hero, the mission statement,
- * how to join, contact links, an optional announcement bar, and the sponsors, partners and partner clubs. Stored as one JSON document; fields missing from
- * an older stored copy take their defaults, so adding a field never needs a data migration.
- * 干部在一张表单中编辑的全站文案与联系方式：首页主视觉、宗旨、加入方式、联系链接、可选的公告栏，以及赞助商、合作商与联动社团。以一个 JSON 文档保存；
- * 旧版本保存的数据缺少的字段使用默认值，因此新增字段无需数据迁移。
+ * how to join, whether Department applications are open, contact links, an optional announcement bar, and the sponsors, partners and partner clubs.
+ * Stored as one JSON document; fields missing from an older stored copy take their defaults, so adding a field never needs a data migration.
+ * 干部在一张表单中编辑的全站文案与联系方式：首页主视觉、宗旨、加入方式、是否开放部门申请、联系链接、可选的公告栏，以及赞助商、合作商与联动社团。
+ * 以一个 JSON 文档保存；旧版本保存的数据缺少的字段使用默认值，因此新增字段无需数据迁移。
  */
 /** The three kinds of organization the home page lists, in the order it shows them. */
 /** 首页列出的三类组织，按首页显示的顺序排列。 */
@@ -52,6 +52,11 @@ export interface SiteSettings {
     /** Where "Join us" goes; a site path such as /UTMMSC/ or a full address. */
     /** "加入我们" 的去向；本站路径（如 /UTMMSC/）或完整网址。 */
     url: string;
+  };
+  applications: {
+    /** Whether /apply takes applications; when closed it says so and the home page drops its Apply button. */
+    /** /apply 是否接受申请；关闭时页面只说明暂不接受申请，首页也不再显示申请按钮。 */
+    open: boolean;
   };
   contact: {
     email: string;
@@ -120,6 +125,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     },
     url: '/UTMMSC/',
   },
+  applications: {
+    open: true,
+  },
   contact: {
     email: '',
     wechatId: '',
@@ -171,6 +179,7 @@ export function validateSiteSettings(raw: unknown): ValidationResult<SiteSetting
   const hero = asRecord(body.hero);
   const about = asRecord(body.about);
   const join = asRecord(body.join);
+  const applications = asRecord(body.applications);
   const contact = asRecord(body.contact);
   const announcement = asRecord(body.announcement);
   const partners = asRecord(body.partners);
@@ -187,6 +196,9 @@ export function validateSiteSettings(raw: unknown): ValidationResult<SiteSetting
     join: {
       text: readLocalizedText(issues, join.text, 'join.text', { label: '加入说明', max: SETTINGS_LIMITS.joinText, required: true, multiline: true }),
       url: readOptionalUrl(issues, join.url, 'join.url', { label: '加入链接', allowSitePath: true }) ?? DEFAULT_SITE_SETTINGS.join.url,
+    },
+    applications: {
+      open: readBoolean(issues, applications.open, 'applications.open', '部门申请开关', DEFAULT_SITE_SETTINGS.applications.open),
     },
     contact: {
       email: readOptionalEmail(issues, contact.email, 'contact.email', '联系邮箱') ?? '',

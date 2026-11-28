@@ -1,6 +1,7 @@
 export * from './access/member-roles';
 export * from './access/site-permissions';
 export * from './api/admin-api';
+export * from './applications/application';
 export * from './documents/document';
 export * from './events/event';
 export * from './events/slug';

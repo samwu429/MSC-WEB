@@ -13,6 +13,13 @@ describe('patchSettings', () => {
     expect(uploaded.announcement).toMatchObject({ enabled: true, text: { zh: '报名周五截止', en: '' } });
   });
 
+  it('turns Department applications off without touching how to join', () => {
+    const closed = patchSettings(DEFAULT_SITE_SETTINGS, 'applications', { open: false });
+    expect(closed.applications).toEqual({ open: false });
+    expect(closed.join).toBe(DEFAULT_SITE_SETTINGS.join);
+    expect(DEFAULT_SITE_SETTINGS.applications.open).toBe(true);
+  });
+
   it('changes only the patched group and leaves the input untouched', () => {
     const patched = patchSettings(DEFAULT_SITE_SETTINGS, 'contact', { wechatQrKey: IMAGE_KEY });
     expect(patched.contact).toEqual({ ...DEFAULT_SITE_SETTINGS.contact, wechatQrKey: IMAGE_KEY });

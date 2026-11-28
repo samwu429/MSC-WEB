@@ -55,6 +55,15 @@ export const ABOUT_DEPARTMENTS_ID = 'about-departments';
 export const ABOUT_DEPARTMENTS_PATH = `${SECTION_PATHS.about}#${ABOUT_DEPARTMENTS_ID}`;
 
 /**
+ * The Department application form, and the page it leads to once an application is sent. Neither is a section of the
+ * header navigation; the home page's join band and the footer link to the form.
+ * 部门申请表，以及提交申请后跳转到的页面。两者都不属于页眉导航中的板块；首页的加入色带与页脚链接到申请表。
+ */
+export const APPLY_PATH = '/apply';
+
+export const APPLY_SENT_PATH = '/apply/sent';
+
+/**
  * Academic Activities at /academics shows test reviews, then interest classes. Each also has a page of its own,
  * reached from the Academic Activities dropdown in the site header, in the same order. Test reviews keep the address
  * they have always had, so links to /reviews keep working.

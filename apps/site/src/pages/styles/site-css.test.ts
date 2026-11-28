@@ -7,6 +7,28 @@ function rules(): { selector: string; body: string }[] {
   return [...SITE_CSS.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector = '', body = '']) => ({ selector: selector.trim(), body: body.trim() }));
 }
 
+/** The value of a colour token on :root, such as "#b42318" for --red-700. */
+/** :root 上某个颜色变量的值，例如 --red-700 为 "#b42318"。 */
+function token(name: string): string {
+  const value = new RegExp(`${name}: (#[0-9a-f]{6});`).exec(SITE_CSS)?.[1];
+  if (!value) throw new Error(`no colour token ${name}`);
+  return value;
+}
+
+/** The WCAG contrast ratio of two #rrggbb colours. */
+/** 两个 #rrggbb 颜色之间的 WCAG 对比度。 */
+function contrast(a: string, b: string): number {
+  const luminance = (hex: string) => {
+    const [r = 0, g = 0, b = 0] = [1, 3, 5].map((start) => {
+      const channel = parseInt(hex.slice(start, start + 2), 16) / 255;
+      return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+  return (light + 0.05) / (dark + 0.05);
+}
+
 describe('site stylesheet', () => {
   it('keeps anchor targets clear of the sticky header', () => {
     const header = /\.site-header__inner \{[^}]*min-height: (\d+)px/.exec(SITE_CSS);
@@ -64,5 +86,51 @@ describe('site stylesheet', () => {
     for (const [count, next] of counts) {
       expect(SITE_CSS, `${count}`).toContain(`.people-grid:has(> :nth-child(${count})):not(:has(> :nth-child(${next})))`);
     }
+  });
+
+  it('draws form controls full width, at least 44px tall in 16px text so phones do not zoom, with a border that reads against white', () => {
+    const control = rules().find((rule) => rule.selector === '.form__control');
+    expect(control?.body).toContain('width: 100%;');
+    expect(control?.body).toContain('min-height: 44px;');
+    expect(control?.body).toContain('font-size: 16px;');
+    const border = /border: 1px solid var\((--[a-z0-9-]+)\);/.exec(control?.body ?? '')?.[1];
+    expect(border).toBeDefined();
+    // Non-text contrast (WCAG 1.4.11): the edge of a field must read at 3:1 against the page.
+    // 非文本对比度（WCAG 1.4.11）：输入框的边框与页面的对比度必须达到 3:1。
+    expect(contrast(token(border ?? ''), '#ffffff')).toBeGreaterThanOrEqual(3);
+  });
+
+  it('rings keyboard focus in deep purple on the gold join band, where the gold ring would not show', () => {
+    // The site's gold focus ring is the band's own colour, so the band draws it in purple instead (WCAG 2.4.7).
+    // 网站的金色焦点框与色带同色，因此色带改用紫色焦点框（WCAG 2.4.7）。
+    expect(SITE_CSS).toContain('.cta-band { background: var(--gold-500);');
+    expect(SITE_CSS).toContain('.cta-band :focus-visible { outline-color: var(--purple-900); }');
+    expect(contrast(token('--purple-900'), token('--gold-500'))).toBeGreaterThanOrEqual(3);
+  });
+
+  it('rings a focused field in the same 3px gold as the people tiles', () => {
+    expect(SITE_CSS).toContain('.person__link:focus-visible::after { outline: 3px solid var(--gold-500);');
+    expect(SITE_CSS).toContain('.form__control:focus { outline: 3px solid var(--gold-500);');
+    expect(SITE_CSS).toContain('.form__summary:focus { outline: 3px solid var(--gold-500);');
+  });
+
+  it('marks answers to fix in one red that reads at 4.5:1 on white and on the error notice', () => {
+    const red = token('--red-700');
+    const noticeBackground = /\.notice--error \{ background: (#[0-9a-f]{6});/.exec(SITE_CSS)?.[1] ?? '';
+    expect(contrast(red, '#ffffff')).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(red, noticeBackground)).toBeGreaterThanOrEqual(4.5);
+    expect(SITE_CSS).toContain('.form__control[aria-invalid="true"] { border-color: var(--red-700);');
+    expect(SITE_CSS).toContain('.form__error { color: var(--red-700);');
+  });
+
+  it('keeps the form at most 640px wide and sets the two Department choices side by side from 641px', () => {
+    expect(SITE_CSS).toContain('.form { display: grid; gap: 28px; max-width: 640px; }');
+    expect(SITE_CSS).toMatch(/@media \(min-width: 641px\) \{\n {2}\.form__pair \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  });
+
+  it('moves the honeypot off-screen instead of hiding it, so a program that skips hidden fields still fills it', () => {
+    const trap = rules().find((rule) => rule.selector === '.form__trap');
+    expect(trap?.body).toContain('position: absolute; left: -10000px;');
+    expect(trap?.body).not.toMatch(/display: none|visibility: hidden/);
   });
 });

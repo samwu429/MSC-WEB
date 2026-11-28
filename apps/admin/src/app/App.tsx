@@ -3,6 +3,7 @@ import { Navigate, Route, RouterProvider, Routes, createBrowserRouter } from 're
 import type { SitePermission } from '@msc-web/content';
 import { LoginPage } from '../features/auth/LoginPage';
 import { SessionUnavailablePage } from '../features/auth/SessionUnavailablePage';
+import { ApplicationsPage } from '../features/applications/ApplicationsPage';
 import { ChangesPage } from '../features/dashboard/ChangesPage';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { DocumentEditPage } from '../features/documents/DocumentEditPage';
@@ -46,6 +47,7 @@ function AppRoutes() {
           <Route path="people" element={<Guard permission="people.edit"><PeopleListPage /></Guard>} />
           <Route path="people/new" element={<Guard permission="people.edit"><PersonEditPage /></Guard>} />
           <Route path="people/:personId" element={<Guard permission="people.edit"><PersonEditPage /></Guard>} />
+          <Route path="applications" element={<Guard permission="applications.view"><ApplicationsPage /></Guard>} />
           <Route path="events" element={<Guard permission="events.edit"><EventListPage /></Guard>} />
           <Route path="events/new" element={<Guard permission="events.edit"><EventEditPage /></Guard>} />
           <Route path="events/:eventId" element={<Guard permission="events.edit"><EventEditPage /></Guard>} />

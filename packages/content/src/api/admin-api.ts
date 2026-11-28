@@ -1,9 +1,11 @@
-import type { SitePermission } from '../access/site-permissions';
+import type { ApplicationScope, SitePermission } from '../access/site-permissions';
+import type { DepartmentApplication } from '../applications/application';
 import type { LocalizedText } from '../locale/locale';
 import type { MediaRecord } from '../media/media';
 import type { SiteDocument } from '../documents/document';
 import type { SiteEvent, SiteEventDetail, EventPhoto } from '../events/event';
 import type { Person } from '../people/person';
+import type { Department } from '../people/positions';
 import type { Course } from '../reviews/course';
 import type { ReviewMaterial } from '../reviews/material';
 import type { ReviewSessionDetail } from '../reviews/session';
@@ -75,7 +77,7 @@ export interface ChangeLogEntry {
   memberId: string;
   memberName: string;
   action: 'create' | 'update' | 'delete';
-  entity: 'settings' | 'person' | 'event' | 'event_photo' | 'course' | 'review_session' | 'review_material' | 'document';
+  entity: 'settings' | 'person' | 'event' | 'event_photo' | 'course' | 'review_session' | 'review_material' | 'document' | 'application';
   entityId: string;
   /** A short human label such as the title at the time of the change. */
   /** 简短的可读标签，例如修改时的标题。 */
@@ -161,6 +163,35 @@ export interface DocumentResponse {
 
 export interface UploadResponse {
   media: MediaRecord;
+}
+
+/** Department applications come 50 to a page, newest first. */
+/** 部门申请每页 50 份，最新的在前。 */
+export const APPLICATIONS_PAGE_SIZE = 50;
+
+/**
+ * The query of GET /admin/api/applications. Pages count from 1. An officer who reads every application may narrow the
+ * list to one Department (its first or second choice); a Head reads their own Department's only and may leave it out.
+ * GET /admin/api/applications 的查询参数。页码从 1 开始。能查看全部申请的干部可以只看某一个部门（第一或第二志愿）的申请；
+ * 部长只能查看本部门的申请，可以不填写部门。
+ */
+export interface ApplicationListQuery {
+  page?: number;
+  department?: Department;
+}
+
+export interface ApplicationsResponse {
+  /** One page, newest first. */
+  /** 一页申请，最新的在前。 */
+  items: DepartmentApplication[];
+  /** Applications across every page of this list. */
+  /** 此列表所有页中的申请总数。 */
+  total: number;
+  page: number;
+  pageSize: number;
+  /** Which applications this officer reads at all: 'all', or the one Department they lead. */
+  /** 该干部总共能查看哪些申请：'all'，或其所领导的部门。 */
+  scope: ApplicationScope;
 }
 
 /**

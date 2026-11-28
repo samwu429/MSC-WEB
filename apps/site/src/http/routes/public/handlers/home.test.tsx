@@ -131,12 +131,27 @@ describe.skipIf(!sqlite)('home page', () => {
     expect(html).not.toContain('href="/en');
     expect(html).not.toContain('github.com');
     expect(html).toContain('class="cta-band"');
-    // The join band offers one way in, the member network, with the note that it is made for phones.
-    // 加入色带只提供一个入口，即成员网络，并注明其只适配手机端。
+    // The join band leads into the member network, with the note that it is made for phones, and then, while
+    // Department applications are open, to the application form.
+    // 加入色带通往成员网络，并注明其只适配手机端；开放部门申请期间，其后还有通往申请表的按钮。
     const band = html.slice(html.indexOf('class="cta-band"'), html.indexOf('</section>', html.indexOf('class="cta-band"')));
-    expect(band).toContain('<a class="btn btn--primary" href="/UTMMSC/">Member Network</a>');
+    expect(band).toContain(
+      '<div class="btn-row"><a class="btn btn--primary" href="/UTMMSC/">Member Network</a><a class="btn btn--ghost" href="/apply">Apply to a Department</a></div>',
+    );
     expect(band).not.toContain('Join us');
     expect(band).toContain('The Member Network is designed for phones only<span class="zh" lang="zh-CN">成员网络目前只适配手机端</span>');
+  });
+
+  it('drops the Apply button from the join band while applications are closed', async () => {
+    await test.d1.db
+      .prepare("INSERT INTO settings (key, value, updated_at, updated_by) VALUES ('site', ?, ?, 'mem_president')")
+      .bind(JSON.stringify({ applications: { open: false } }), AT)
+      .run();
+    const html = await render('/');
+    const band = html.slice(html.indexOf('class="cta-band"'), html.indexOf('</section>', html.indexOf('class="cta-band"')));
+    expect(band).toContain('<div class="btn-row"><a class="btn btn--primary" href="/UTMMSC/">Member Network</a></div>');
+    expect(band).not.toContain('/apply');
+    expect(html.slice(html.indexOf('<main'), html.indexOf('</main>'))).not.toContain('href="/apply"');
   });
 
   it('shows the next three events, published reviews of this term, and the Honorary Advisors, without a photo gallery', async () => {

@@ -88,8 +88,12 @@ export function Select<T extends string>(props: {
   );
 }
 
-/** A checkbox with its label and hint; `disabled` greys it out while the rest of the form makes it not apply. */
-/** 带标签与说明的复选框；表单其他内容使其不适用时，用 `disabled` 将其置灰。 */
+/**
+ * A checkbox with its label and hint; `disabled` greys it out while the rest of the form makes it not apply. With
+ * `asSwitch` it is announced as a switch that turns something on or off, such as the application form.
+ * 带标签与说明的复选框；表单其他内容使其不适用时，用 `disabled` 将其置灰。设置 `asSwitch` 时，读屏软件会将其读作开关，
+ * 用于打开或关闭某项功能，例如申请表。
+ */
 export function Checkbox(props: {
   label: string;
   checked: boolean;
@@ -98,6 +102,7 @@ export function Checkbox(props: {
   issues?: IssueMap;
   field?: string;
   disabled?: boolean;
+  asSwitch?: boolean;
 }) {
   const id = useId();
   const error = props.field ? props.issues?.get(props.field) : undefined;
@@ -106,6 +111,7 @@ export function Checkbox(props: {
       <input
         id={id}
         type="checkbox"
+        role={props.asSwitch ? 'switch' : undefined}
         className="mt-0.5 h-4 w-4 rounded border-line-strong text-brand-700 focus:ring-brand-200 disabled:cursor-not-allowed disabled:opacity-50"
         checked={props.checked}
         disabled={props.disabled}

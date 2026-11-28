@@ -20,6 +20,7 @@ export const COMMON = {
   navInterestClasses: { zh: '兴趣课', en: 'Interest Classes' },
   navPeople: { zh: '我们的团队', en: 'Our People' },
   navAbout: { zh: '关于我们', en: 'About' },
+  navApply: { zh: '申请加入部门', en: 'Apply to a Department' },
   memberNetwork: { zh: '成员网络', en: 'Member Network' },
   memberNetworkMobileOnly: { zh: '成员网络目前只适配手机端', en: 'The Member Network is designed for phones only' },
   joinUs: { zh: '加入我们', en: 'Join us' },

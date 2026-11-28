@@ -115,7 +115,7 @@ describe.skipIf(!sqlite)('site shell', () => {
   });
 
   describe('footer', () => {
-    it('lists Events, Test Reviews, Interest Classes, Our People and About under Explore, in that order', async () => {
+    it('lists Events, Test Reviews, Interest Classes, Our People, About and the Department application form under Explore, in that order', async () => {
       const footer = footerOf((await get('/academics')).html);
       const explore = footer.slice(footer.indexOf('<h2>Explore'), footer.indexOf('</ul>', footer.indexOf('<h2>Explore')));
       expect([...explore.matchAll(/<li><a href="([^"]*)">([^<]*)<\/a><\/li>/g)].map((match) => [match[1], match[2]])).toEqual([
@@ -124,7 +124,13 @@ describe.skipIf(!sqlite)('site shell', () => {
         ['/interest-classes', 'Interest Classes'],
         ['/people', 'Our People'],
         ['/about', 'About'],
+        ['/apply', 'Apply to a Department'],
       ]);
+    });
+
+    it('keeps the application form in the footer while applications are closed', async () => {
+      await saveSettings({ applications: { open: false } });
+      expect(footerOf((await get('/')).html)).toContain('<li><a href="/apply">Apply to a Department</a></li>');
     });
 
     it('leaves the Contact column out until a contact detail is set', async () => {
@@ -203,6 +209,12 @@ describe.skipIf(!sqlite)('site shell', () => {
     const { html } = await get('/');
     expect(html).toContain('<a href="https://forms.example.com/mid-autumn" class="link-arrow">');
     expect(html).toContain('<a class="btn btn--gold" href="/UTMMSC/">');
+  });
+
+  it('leaves the header navigation without the application form', async () => {
+    const header = headerOf((await get('/apply')).html);
+    expect(header).not.toContain('href="/apply"');
+    expect(header).not.toContain('aria-current');
   });
 
   it('offers the member network once in the header, footer and join band, each time noting it is made for phones', async () => {

@@ -4,6 +4,7 @@
 -- 姓名均为标明 "示例" 的占位内容；真实的成员、活动与复习请在后台录入。
 
 DELETE FROM change_log;
+DELETE FROM applications;
 DELETE FROM review_materials;
 DELETE FROM review_sessions;
 DELETE FROM courses;
@@ -46,3 +47,10 @@ INSERT INTO review_sessions (id, course_id, term, exam, status, title_zh, title_
 INSERT INTO review_materials (id, session_id, kind, label_zh, label_en, media_key, url, sort_order, created_at) VALUES
   ('mat_sample_slides', 'rvs_sample_csc108_mid', 'slides', '期中复习课件', 'Midterm review slides', NULL, 'https://example.com/slides', 0, '2026-10-10T12:00:00.000Z'),
   ('mat_sample_practice', 'rvs_sample_csc108_mid', 'practice', '', '', NULL, 'https://example.com/practice', 1, '2026-10-10T12:00:00.000Z');
+
+-- Department applications as students send them from /apply, so the backend's 部门申请 page has something to show.
+-- 学生从 /apply 提交的部门申请，使后台的 "部门申请" 页面有内容可看。
+INSERT INTO applications (id, name, student_number, email, wechat, first_choice, second_choice, introduction, client_key, created_at) VALUES
+  ('app_sample_academic', '示例申请人甲', '1009876543', 'sample.applicant.a@mail.utoronto.ca', 'sample_wx_a', 'academic', 'events', '数学专业二年级。' || char(10) || '上学期为 MAT135 组织过学习小组，想帮更多同学准备考前复习。', NULL, '2026-11-20T15:04:00.000Z'),
+  ('app_sample_technology', 'Sample Applicant B', '1001234567', 'sample.applicant.b@mail.utoronto.ca', 'sample_wx_b', 'technology', NULL, 'Second-year Computer Science. I have built two small web apps and would like to help run the website.', NULL, '2026-11-22T19:30:00.000Z'),
+  ('app_sample_publicity', '示例申请人丙', '100555666', 'sample.applicant.c@utoronto.ca', 'sample_wx_c', 'publicity', 'academic', '心理学专业一年级，平时负责班级公众号排版，也喜欢拍照。', NULL, '2026-11-25T01:12:00.000Z');

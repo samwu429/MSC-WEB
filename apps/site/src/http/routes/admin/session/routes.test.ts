@@ -77,7 +77,7 @@ describe.skipIf(!sqlite)('admin sign-in', () => {
     const response = await app.request('/admin/api/session', asOfficer(TEST_TOKENS.academic), test.env);
     expect(response.status).toBe(200);
     const body = (await response.json()) as SessionResponse;
-    expect(body.identity.permissions).toEqual(['reviews.edit', 'events.edit']);
+    expect(body.identity.permissions).toEqual(['reviews.edit', 'events.edit', 'applications.view']);
   });
 
   it('rejects an unknown token', async () => {

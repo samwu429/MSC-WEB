@@ -57,7 +57,8 @@
     { "binding": "MEDIA", "bucket_name": "msc-web-media" }
   ],
 
-  // Daily at 07:17 UTC: remove uploads that were never attached to anything.
-  // 每天 UTC 07:17：删除从未被任何内容使用的上传文件。
+  // Daily at 07:17 UTC: remove uploads that were never attached to anything, delete Department applications sent more
+  // than 180 days ago, and clear the rate-limit key of those older than a day.
+  // 每天 UTC 07:17：删除从未被任何内容使用的上传文件，删除提交超过 180 天的部门申请，并清除提交超过一天的申请上的提交限制键。
   "triggers": { "crons": ["17 7 * * *"] }
 }

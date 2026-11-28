@@ -6,6 +6,7 @@ import { listReviewedCourseLinks } from '../../../infrastructure/d1/public/revie
 import {
   ACADEMIC_PAGES,
   ACADEMIC_PAGE_PATHS,
+  APPLY_PATH,
   NAV_SECTIONS,
   PEOPLE_PAGES,
   PEOPLE_PAGE_PATHS,
@@ -39,9 +40,11 @@ function urlEntry(origin: string, page: SitemapPage): string {
 }
 
 /**
- * The sitemap of every public page: the sections, the Academic Activities and Our People pages, every visible person,
- * every published event and every reviewed course.
- * 包含全部公开页面的站点地图：各板块、"学术活动" 与 "我们的团队" 各页面、每位正在显示的成员、每个已发布的活动以及每门有复习的课程。
+ * The sitemap of every public page: the sections, the Academic Activities and Our People pages, the Department
+ * application form, every visible person, every published event and every reviewed course. The page an application
+ * leads to is left out.
+ * 包含全部公开页面的站点地图：各板块、"学术活动" 与 "我们的团队" 各页面、部门申请表、每位正在显示的成员、每个已发布的活动以及每门有复习的课程。
+ * 提交申请后到达的页面不在其中。
  */
 export async function sitemapXml(env: Env): Promise<string> {
   const origin = env.PUBLIC_ORIGIN.replace(/\/+$/, '');
@@ -50,6 +53,7 @@ export async function sitemapXml(env: Env): Promise<string> {
     ...NAV_SECTIONS.map((section) => ({ path: SECTION_PATHS[section] })),
     ...ACADEMIC_PAGES.map((page) => ({ path: ACADEMIC_PAGE_PATHS[page] })),
     ...PEOPLE_PAGES.map((page) => ({ path: PEOPLE_PAGE_PATHS[page] })),
+    { path: APPLY_PATH },
     ...people.map((person) => ({ path: personPath(person.id), lastmod: person.updatedAt })),
     ...events.map((event) => ({ path: `/events/${event.slug}`, lastmod: event.updatedAt })),
     ...courses.map((course) => ({ path: `/reviews/${courseSlug(course.code)}`, lastmod: course.updatedAt })),

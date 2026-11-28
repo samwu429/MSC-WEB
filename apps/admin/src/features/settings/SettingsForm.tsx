@@ -74,7 +74,13 @@ export function SettingsForm({ initial, onReload }: { initial: SettingsResponse;
         {saved && <Notice tone="success">网站设置已保存。</Notice>}
         <HeroSection value={settings.hero} onPatch={(part) => patch('hero', part)} onBusyChange={onBusyChange} issues={issues} />
         <AboutSection value={settings.about} onPatch={(part) => patch('about', part)} issues={issues} />
-        <JoinSection value={settings.join} onPatch={(part) => patch('join', part)} issues={issues} />
+        <JoinSection
+          value={settings.join}
+          onPatch={(part) => patch('join', part)}
+          applications={settings.applications}
+          onPatchApplications={(part) => patch('applications', part)}
+          issues={issues}
+        />
         <ContactSection value={settings.contact} onPatch={(part) => patch('contact', part)} onBusyChange={onBusyChange} issues={issues} />
         <PartnersSection items={settings.partners.items} onChange={changePartners} issues={issues} onBusyChange={onBusyChange} />
         <AnnouncementSection value={settings.announcement} onPatch={(part) => patch('announcement', part)} issues={issues} />

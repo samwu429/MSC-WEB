@@ -1,4 +1,6 @@
 import type {
+  ApplicationListQuery,
+  ApplicationsResponse,
   CourseInput,
   CourseResponse,
   CoursesResponse,
@@ -132,6 +134,23 @@ export const documentsApi = {
   update: (documentId: string, value: SiteDocumentInput, expectedUpdatedAt: string) =>
     apiRequest<DocumentResponse>(`/documents/${id(documentId)}`, { method: 'PUT', json: { value, expectedUpdatedAt } satisfies VersionedBody<SiteDocumentInput> }),
   remove: (documentId: string) => apiRequest<void>(`/documents/${id(documentId)}`, { method: 'DELETE' }),
+};
+
+/** The query string of the application list; the first page and "all" leave their parameters out. */
+/** 申请列表的查询字符串；第一页与 "全部" 不带对应参数。 */
+export function applicationSearchParams(query: ApplicationListQuery): URLSearchParams {
+  const params = new URLSearchParams();
+  if (query.department) params.set('department', query.department);
+  if (query.page && query.page > 1) params.set('page', String(query.page));
+  return params;
+}
+
+export const applicationsApi = {
+  list: (query: ApplicationListQuery = {}) => {
+    const search = applicationSearchParams(query).toString();
+    return apiRequest<ApplicationsResponse>(`/applications${search ? `?${search}` : ''}`);
+  },
+  remove: (applicationId: string) => apiRequest<void>(`/applications/${id(applicationId)}`, { method: 'DELETE' }),
 };
 
 /** Uploads one file as the raw request body; the server checks its real type from the bytes. */
