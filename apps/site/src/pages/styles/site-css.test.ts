@@ -43,6 +43,19 @@ describe('site stylesheet', () => {
     expect(SITE_CSS).not.toContain('.footer-col h3');
   });
 
+  it('gives the footer contact column room for the email and wraps long footer text instead of scrolling the page sideways', () => {
+    expect(SITE_CSS).toMatch(/@media \(min-width: 860px\) \{\n {2}\.footer-grid \{ grid-template-columns: minmax\(min-content, 1\.5fr\) repeat\(2, minmax\(0, 1fr\)\) minmax\(0, 1\.5fr\); \}\n/);
+    // Without contact details the footer has three columns, and the brand keeps the 2fr it had before.
+    // 没有联系方式时页脚只有三栏，品牌一栏保留原来的 2fr。
+    expect(SITE_CSS).toContain('.footer-grid:not(:has(> :nth-child(4))) { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }');
+    // The brand's min-content track is its lockup on one line; the tagline can break anywhere, so it never sets it.
+    // 品牌一栏的 min-content 轨道就是单行的标志；标语可以在任意位置断行，因此不会决定这个宽度。
+    expect(SITE_CSS).toContain('.footer-brand .brand__sub { white-space: nowrap; }');
+    for (const selector of ['.footer-brand p', '.footer-col li > a, .footer-col li > span']) {
+      expect(rules().find((rule) => rule.selector === selector)?.body).toContain('overflow-wrap: anywhere;');
+    }
+  });
+
   it("keeps the monogram a person's own page draws for a missing photo, and scopes the tiles' monogram rules under the tile", () => {
     const monogram = rules().filter((rule) => rule.selector.includes('.person__monogram'));
     // The profile page's .profile__photo.person__monogram: large centred initials, and smaller on phones.
@@ -124,8 +137,20 @@ describe('site stylesheet', () => {
   });
 
   it('keeps the form at most 640px wide and sets the two Department choices side by side from 641px', () => {
-    expect(SITE_CSS).toContain('.form { display: grid; gap: 28px; max-width: 640px; }');
+    expect(SITE_CSS).toContain('.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; max-width: 640px; }');
     expect(SITE_CSS).toMatch(/@media \(min-width: 641px\) \{\n {2}\.form__pair \{ grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  });
+
+  it('keeps the form within a 320px phone screen, however long the email in its privacy note', () => {
+    // The note's unbreakable email used to set the min-content of the form's single column, 3px wider than a 320px phone.
+    // 隐私说明中无法断开的邮箱曾决定表单唯一一列的最小内容宽度，比 320px 的手机屏幕宽 3px。
+    expect(rules().find((rule) => rule.selector === '.form__note > div')?.body).toContain('overflow-wrap: anywhere;');
+  });
+
+  it("lets a person's email button and the About page's contact values wrap instead of widening the page", () => {
+    expect(rules().find((rule) => rule.selector === '.profile__email')?.body).toBe('white-space: normal; overflow-wrap: anywhere;');
+    expect(SITE_CSS).toContain('.profile__contact .btn svg { flex: none; }');
+    expect(rules().find((rule) => rule.selector === '.info-list__value')?.body).toContain('overflow-wrap: anywhere;');
   });
 
   it('moves the honeypot off-screen instead of hiding it, so a program that skips hidden fields still fills it', () => {

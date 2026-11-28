@@ -217,8 +217,8 @@ describe.skipIf(!sqlite)('Department application form', () => {
     it('adds the way to change or withdraw an application once the Group has a contact email', async () => {
       await saveSettings({ contact: { email: 'hello@utmmsc.com' } });
       const main = mainOf((await get('/apply')).html);
-      expect(main).toContain('<p class="form__note-more">To change or withdraw your application, email <a href="mailto:hello@utmmsc.com">hello@utmmsc.com</a>.</p>');
-      expect(main).toContain('<p class="zh-text" lang="zh-CN">如需修改或撤回申请，请发邮件至 <a href="mailto:hello@utmmsc.com">hello@utmmsc.com</a>。</p>');
+      expect(main).toContain('<p class="form__note-more">To change or withdraw your application, email <a href="mailto:hello@utmmsc.com">hello@<wbr aria-hidden="true"/>utmmsc.com</a>.</p>');
+      expect(main).toContain('<p class="zh-text" lang="zh-CN">如需修改或撤回申请，请发邮件至 <a href="mailto:hello@utmmsc.com">hello@<wbr aria-hidden="true"/>utmmsc.com</a>。</p>');
     });
 
     it('shows that applications are closed, without the form, while the switch is off', async () => {

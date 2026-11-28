@@ -1,7 +1,7 @@
 import { APPLICATION_LIMITS, DEPARTMENTS, DEPARTMENT_LABELS, type ApplicationField, type ApplicationIssue, type Department, type LocalizedText } from '@msc-web/content';
 import type { PageContext } from '../context';
 import { Icon } from '../components/Icon';
-import { Bi, BiText, type Copy } from '../components/common';
+import { Bi, BiText, EmailLink, type Copy } from '../components/common';
 import { t } from '../i18n/strings';
 import { APPLY_PATH, sitePath } from '../routing/paths';
 import {
@@ -116,7 +116,7 @@ function RateLimitedNotice() {
 /** Who reads an application and for how long it is kept, with the way to change or withdraw it when the Group has an email. */
 /** 谁能看到申请、申请保留多久；联盟填写了邮箱时，还说明如何修改或撤回申请。 */
 function PrivacyNote({ email }: { email: string }) {
-  const link = () => <a href={`mailto:${email}`}>{email}</a>;
+  const link = () => <EmailLink email={email} />;
   return (
     <div class="form__note">
       <Icon name="shield" />

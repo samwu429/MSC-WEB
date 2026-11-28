@@ -1,6 +1,6 @@
 import { isSafeHttpUrl } from '@msc-web/content';
 import type { PageContext } from '../../context';
-import { MediaImage, SectionHeading } from '../../components/common';
+import { EmailLink, MediaImage, SectionHeading } from '../../components/common';
 import { COMMON, t } from '../../i18n/strings';
 import { ABOUT } from '../strings';
 
@@ -34,7 +34,7 @@ export function ContactSection({ ctx }: { ctx: PageContext }) {
             <div class="info-list__row">
               <span class="info-list__label">{t(COMMON, 'email', locale)}</span>
               <div class="info-list__value prose">
-                <a href={`mailto:${contact.email}`}>{contact.email}</a>
+                <EmailLink email={contact.email} />
               </div>
             </div>
           )}

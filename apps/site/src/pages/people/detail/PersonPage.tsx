@@ -1,7 +1,7 @@
 import { isSafeHttpUrl, personDisplayTitle, personInitials, type Person } from '@msc-web/content';
 import type { PageContext } from '../../context';
 import { Icon } from '../../components/Icon';
-import { MediaImage, fallbackLang, txt } from '../../components/common';
+import { EmailText, MediaImage, fallbackLang, txt } from '../../components/common';
 import { RichText } from '../../components/RichText';
 import { COMMON, t } from '../../i18n/strings';
 import { peoplePageLabel, peoplePageOfSection } from '../../layout/navigation';
@@ -63,7 +63,9 @@ export function PersonPage({ ctx, person }: { ctx: PageContext; person: Person }
                   {person.email && (
                     <a class="btn btn--ghost btn--small" href={`mailto:${person.email}`}>
                       <Icon name="mail" />
-                      {person.email}
+                      <span class="profile__email">
+                        <EmailText email={person.email} />
+                      </span>
                     </a>
                   )}
                   {link && (

@@ -143,7 +143,7 @@ describe.skipIf(!sqlite)('site shell', () => {
       const after = footerOf((await get('/')).html);
       expect(occurrences(after, 'class="footer-col"')).toBe(3);
       expect(after).toContain('<h2>Contact<span class="zh" lang="zh-CN">联系我们</span></h2>');
-      expect(after).toContain('<a href="mailto:hello@utmmsc.com">hello@utmmsc.com</a>');
+      expect(after).toContain('<a href="mailto:hello@utmmsc.com">hello@<wbr aria-hidden="true"/>utmmsc.com</a>');
     });
 
     it.each(['/', '/events', '/people'])('says on %s that UTMMSC is a recognized student group and links its University listing', async (path) => {

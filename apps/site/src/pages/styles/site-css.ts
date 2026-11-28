@@ -31,6 +31,7 @@
  *               .person (one tile) .person__photo .person__monogram .person__name .person__link .person__title .person__affiliation
  *               .vacancies .vacancies__office .vacancies__status (one quiet line for each office nobody holds yet)
  *   Profile     .profile .profile__photo .profile__body .profile__affiliation .profile__bio .profile__contact .profile__contact-title
+ *               .profile__email (the address in the email button, which may wrap)
  *               (a missing photo is a .profile__photo.person__monogram)
  *   Department  .dept .dept__head .dept__name .dept__text .dept__people (the About page's outline of Article 4)
  *   Reviews     .course .course__head .course__code .course__title .course__text .course__sessions .session-row .session-row__main .session-row__label .session-row__when .session-row__actions .materials .material
@@ -60,6 +61,19 @@
  * （较窄的笔记本上会略微缩小，五个仍排在一行）。从 641px 起，一行放不下、不超过十六人的团体通过 :has() 计数换成整齐的几行，
  * 不会让一个方块单独留在最后一行；只有十三人在 929px 以下（每行放得下四个）时最后一行仍剩一个。这些断点为 17px 的滚动条留出了余地。
  * 基础的 .person__monogram 规则也用于个人页面上缺少照片时的显示，因此只属于方块的姓名首字规则都限定在 .person 之下。
+ *
+ * No page scrolls sideways at any width from 320px up, even with long contact details. Text that cannot break, such
+ * as an email address, gets overflow-wrap: anywhere wherever a narrow column holds it (the footer lists, the form's
+ * privacy note, the About page's contact list and a person's email button), and EmailText lets an address wrap after
+ * its @ first. The form's grid uses a minmax(0, 1fr) track, so nothing inside it can widen the form past a phone
+ * screen. In the footer, the brand and the contact column share what the two link lists leave (1.5fr each), the
+ * brand never narrower than its one-line lockup; without contact details the footer keeps 2fr for the brand. The
+ * Group's email fits on one line except from 860px to about 1030px, where it wraps after the @.
+ * 从 320px 起，任何宽度下页面都不会横向滚动，联系方式很长时也是如此。无法断开的文字（例如电子邮件地址）只要放在较窄的栏中
+ * （页脚列表、表单的隐私说明、关于页面的联系方式列表、个人页面的邮件按钮），就使用 overflow-wrap: anywhere，并由 EmailText
+ * 让地址优先在 @ 之后换行。表单的网格使用 minmax(0, 1fr) 轨道，因此其中任何内容都不会把表单撑得比手机屏幕还宽。页脚中，
+ * 品牌一栏与联系方式一栏平分两列链接之外的空间（各 1.5fr），品牌一栏不会窄于单行的标志；没有联系方式时，品牌一栏仍为 2fr。
+ * 联盟邮箱只在 860px 到约 1030px 之间会在 @ 之后换行，其他宽度都排在一行。
  */
 export const SITE_CSS = `
 :root {
@@ -415,6 +429,8 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
 .profile__bio { font-size: 1.05rem; line-height: 1.85; }
 .profile__contact { padding-top: 20px; border-top: 1px solid var(--line); }
 .profile__contact-title { margin-bottom: 12px; font-size: 1rem; }
+.profile__contact .btn svg { flex: none; }
+.profile__email { white-space: normal; overflow-wrap: anywhere; }
 
 .dept { padding: 32px; background: var(--grey); }
 .dept + .dept { margin-top: 24px; }
@@ -451,7 +467,7 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
 .info-list { display: grid; gap: 14px; padding: 24px; background: var(--grey); border-top: 4px solid var(--purple-700); }
 .info-list__row { display: grid; gap: 2px; }
 .info-list__label { color: var(--muted); font-size: 0.8rem; font-weight: 700; }
-.info-list__value { color: var(--ink); font-weight: 600; }
+.info-list__value { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
 .backlink { display: flex; width: fit-content; align-items: center; gap: 6px; margin-bottom: 18px; color: var(--muted); font-size: 0.9rem; font-weight: 600; text-decoration: none; }
 .backlink:hover { text-decoration: underline; }
 .backlink svg { width: 16px; height: 16px; transform: rotate(180deg); }
@@ -489,7 +505,7 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
 .page-hero__more { margin-top: 16px; }
 .page-hero__actions { margin-top: 28px; }
 
-.form { display: grid; gap: 28px; max-width: 640px; }
+.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; max-width: 640px; }
 .form__field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .form__label { color: var(--ink); font-weight: 700; line-height: 1.35; }
 .form__label .zh { margin-top: 2px; font-size: 0.75rem; }
@@ -499,7 +515,7 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
 .form__control { display: block; width: 100%; min-height: 44px; margin: 0; padding: 10px 12px; background: var(--white); border: 1px solid var(--muted); border-radius: 2px; color: var(--ink); font: inherit; font-size: 16px; line-height: 1.4; scroll-margin-top: 140px; }
 .form__control:focus { outline: 3px solid var(--gold-500); outline-offset: 2px; border-color: var(--purple-700); }
 .form__control[aria-invalid="true"] { border-color: var(--red-700); box-shadow: inset 0 0 0 1px var(--red-700); }
-.form__control--select { -webkit-appearance: none; appearance: none; padding-right: 32px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b2a86' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 14px 14px; cursor: pointer; }
+.form__control--select { -webkit-appearance: none; appearance: none; padding-right: 32px; white-space: nowrap; text-overflow: ellipsis; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b2a86' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; background-size: 14px 14px; cursor: pointer; }
 .form__control--textarea { min-height: 200px; resize: vertical; line-height: 1.6; }
 .form__pair { display: grid; gap: 28px; }
 @media (min-width: 641px) {
@@ -513,6 +529,7 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
 .form__summary-list .zh { color: var(--red-700); }
 .form__note { display: flex; gap: 12px; padding: 18px 20px; background: var(--grey); color: var(--ink-soft); font-size: 0.9rem; line-height: 1.55; }
 .form__note svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--purple-700); }
+.form__note > div { overflow-wrap: anywhere; }
 .form__note-more { margin-top: 10px; }
 .form__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .form__trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
@@ -557,13 +574,19 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
 .site-footer a { color: var(--ink); text-decoration: none; }
 .site-footer a:hover { color: var(--purple-700); text-decoration: underline; }
 .footer-grid { display: grid; gap: 36px; grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 860px) { .footer-grid { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 860px) {
+  .footer-grid { grid-template-columns: minmax(min-content, 1.5fr) repeat(2, minmax(0, 1fr)) minmax(0, 1.5fr); }
+  .footer-grid:not(:has(> :nth-child(4))) { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }
+}
 .footer-brand .brand { color: var(--purple-900); }
 .footer-brand .brand:hover { text-decoration: none; }
-.footer-brand p { margin-top: 16px; max-width: 420px; color: var(--muted); }
+.footer-brand .brand__sub { white-space: nowrap; }
+.footer-brand p { margin-top: 16px; max-width: 420px; color: var(--muted); overflow-wrap: anywhere; text-wrap: pretty; }
 .footer-col h2 { margin-bottom: 14px; color: var(--purple-700); font-size: 0.95rem; font-weight: 800; }
 .footer-col ul { display: grid; gap: 10px; list-style: none; }
-.footer-col li { display: flex; align-items: center; gap: 8px; }
+.footer-col li { display: flex; align-items: flex-start; gap: 8px; }
+.footer-col li > a, .footer-col li > span { overflow-wrap: anywhere; }
+.footer-col li > svg { margin-top: 0.25em; }
 .footer-col svg { width: 16px; height: 16px; flex: none; color: var(--purple-600); }
 .footer-qr { width: 112px; margin-top: 12px; padding: 6px; background: #fff; }
 .footer-bottom { display: grid; gap: 10px; margin-top: 44px; padding-top: 20px; border-top: 1px solid var(--line-strong); color: var(--muted); font-size: 0.82rem; }

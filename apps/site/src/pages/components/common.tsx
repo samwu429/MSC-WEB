@@ -108,6 +108,35 @@ export function RecognitionLink() {
   );
 }
 
+/**
+ * An email address that may wrap after its last @ sign, so a narrow column shows "name@" over the domain instead of
+ * running past its edge. The break adds no character, so a copied address stays whole. It is hidden from screen
+ * readers, because Chrome would otherwise name a link that holds it with a space after the @.
+ * 一个电子邮件地址，可以在最后一个 @ 之后换行：较窄的栏中显示为 "name@" 在上、域名在下，而不会超出栏的边缘。换行不加入任何字符，
+ * 因此复制出的地址仍然完整。换行点对读屏软件隐藏，否则 Chrome 会给包含它的链接起一个在 @ 之后多出空格的名称。
+ */
+export function EmailText({ email }: { email: string }) {
+  const split = email.lastIndexOf('@') + 1;
+  if (split === 0) return <>{email}</>;
+  return (
+    <>
+      {email.slice(0, split)}
+      <wbr aria-hidden="true" />
+      {email.slice(split)}
+    </>
+  );
+}
+
+/** A mailto link that shows its address as EmailText. */
+/** 以 EmailText 显示地址的 mailto 链接。 */
+export function EmailLink({ email }: { email: string }) {
+  return (
+    <a href={`mailto:${email}`}>
+      <EmailText email={email} />
+    </a>
+  );
+}
+
 /** The note shown beside links into the member network: it has been made for phone screens only. */
 /** 成员网络链接旁的说明：成员网络只适配了手机屏幕。 */
 export function MobileOnlyNote() {

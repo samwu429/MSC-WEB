@@ -427,6 +427,7 @@ describe.skipIf(!sqlite)('Our People pages', () => {
       expect(main).toContain('<p class="profile__affiliation">Computer Science, Year 3</p>');
       expect(main).toContain('<div class="prose profile__bio"><p>First paragraph.</p><p>Second paragraph.</p></div>');
       expect(main).toContain('href="mailto:wang@example.com"');
+      expect(main).toContain('<span class="profile__email">wang@<wbr aria-hidden="true"/>example.com</span>');
       expect(main).toContain('href="https://example.com/wang" rel="noopener noreferrer" target="_blank"');
       expectNoChinese(main);
       expect(html).toContain('<title>Wang Hui · UTMMSC Mandarin Scholars Coalition 国语学者联盟</title>');

@@ -123,7 +123,7 @@ describe.skipIf(!sqlite)('About page', () => {
     expect(html).toContain('October minutes &lt;b&gt;<span class="zh" lang="zh-CN">十月会议纪要 &lt;b&gt;</span>');
 
     expect(html).toContain('aria-labelledby="about-contact"');
-    expect(html).toContain('<a href="mailto:hello@utmmsc.com">hello@utmmsc.com</a>');
+    expect(html).toContain('<a href="mailto:hello@utmmsc.com">hello@<wbr aria-hidden="true"/>utmmsc.com</a>');
     expect(html).toContain('<a href="https://instagram.com/utmmsc/" rel="noopener noreferrer" target="_blank">instagram.com/utmmsc</a>');
   });
 
