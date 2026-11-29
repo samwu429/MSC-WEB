@@ -20,8 +20,13 @@ const VALID = {
   firstChoice: 'academic',
   secondChoice: '',
   introduction: 'Second-year Mathematics.\r\nI led study groups for MAT135.',
-  website: '',
+  leave_empty: '',
 };
+
+/** The honeypot as the form draws it: off-screen, out of the tab order, and marked for password managers to skip. */
+/** 表单所绘制的蜜罐字段：在屏幕之外、不在 Tab 顺序中，并标记为让密码管理器跳过。 */
+const HONEYPOT_INPUT =
+  '<input type="text" id="leave_empty" name="leave_empty" tabindex="-1" autocomplete="off" data-1p-ignore="" data-lpignore="true" data-bwignore="" data-form-type="other" data-protonpass-ignore="true"/>';
 
 function occurrences(html: string, text: string): number {
   return html.split(text).length - 1;
@@ -196,9 +201,7 @@ describe.skipIf(!sqlite)('Department application form', () => {
 
     it('hides a honeypot off-screen, out of the tab order and away from screen readers', async () => {
       const main = mainOf((await get('/apply')).html);
-      expect(main).toContain(
-        '<div class="form__trap" aria-hidden="true"><label for="website">Leave this empty</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"/></div>',
-      );
+      expect(main).toContain(`<div class="form__trap" aria-hidden="true"><label for="leave_empty">Leave this empty</label>${HONEYPOT_INPUT}</div>`);
     });
 
     it('says who reads an application and when it is deleted, in both languages, above the button', async () => {
@@ -323,17 +326,24 @@ describe.skipIf(!sqlite)('Department application form', () => {
     it('never draws the honeypot back with a value', async () => {
       const response = await post({ ...VALID, name: '' });
       expect(response.status).toBe(400);
-      expect(mainOf(response.html)).toContain('<input type="text" id="website" name="website" tabindex="-1" autocomplete="off"/>');
+      expect(mainOf(response.html)).toContain(HONEYPOT_INPUT);
     });
 
     it('answers a filled honeypot exactly like a success and stores nothing', async () => {
-      const response = await post({ ...VALID, website: 'https://spam.example' });
+      const response = await post({ ...VALID, leave_empty: 'https://spam.example' });
       expect(response.status).toBe(303);
       expect(response.location).toBe('/apply/sent');
       expect(stored()).toEqual([]);
-      const invalidToo = await post({ name: 'x', website: 'x' });
+      const invalidToo = await post({ name: 'x', leave_empty: 'x' });
       expect(invalidToo.status).toBe(303);
       expect(stored()).toEqual([]);
+    });
+
+    it('stores an application whose website field autofill filled, since the honeypot is no longer called that', async () => {
+      // A form loaded before the rename, or a browser that fills a "website" field from a saved profile, must not lose it.
+      // 改名之前加载的表单，或用保存的资料填写 "website" 字段的浏览器，都不应让申请丢失。
+      expect((await post({ ...VALID, website: 'https://example.com' })).status).toBe(303);
+      expect(stored()).toHaveLength(1);
     });
 
     it('takes twenty applications an hour from one connection, then asks it to wait with the form kept', async () => {
@@ -376,7 +386,13 @@ describe.skipIf(!sqlite)('Department application form', () => {
       expect(main).not.toContain('<form');
       expect(main).toContain('<strong>This application could not be sent<span class="zh" lang="zh-CN">无法接收这份申请</span></strong>');
       expect(main).toMatch(/<a class="doc-link" href="\/apply"><svg[^]*?<\/svg><span>Back to the application form<span class="zh" lang="zh-CN">返回申请表<\/span><\/span><\/a>/);
-      expect((await post(VALID, { origin: 'null' })).status).toBe(403);
+      // A hidden origin passes only when the browser says the form is same-origin.
+      // 隐藏的来源只有在浏览器表明表单来自同源时才会通过。
+      for (const site of [undefined, 'cross-site', 'same-site', 'none']) {
+        const headers: Record<string, string> = site === undefined ? { origin: 'null' } : { origin: 'null', 'sec-fetch-site': site };
+        expect((await post(VALID, headers)).status, String(site)).toBe(403);
+      }
+      expect((await post(VALID, { origin: 'https://evil.example', 'sec-fetch-site': 'same-origin' })).status).toBe(403);
       expect(stored()).toEqual([]);
 
       const ctx = testExecutionContext();
@@ -389,6 +405,15 @@ describe.skipIf(!sqlite)('Department application form', () => {
       await ctx.settle();
       expect(noOrigin.status).toBe(303);
       expect(stored()[0]?.client_key).toBe(await applicationClientKey('unknown', '2026-11-27'));
+    });
+
+    it('accepts a form from its own page when the browser hides the origin but says the form is same-origin', async () => {
+      // A no-referrer policy (some privacy settings) makes a browser send Origin "null" even for its own page's form.
+      // no-referrer 策略（某些隐私设置）会让浏览器即使对本站页面的表单也发送 Origin "null"。
+      const hidden = await post(VALID, { origin: 'null', 'sec-fetch-site': 'same-origin' });
+      expect(hidden.status).toBe(303);
+      expect(hidden.location).toBe('/apply/sent');
+      expect(stored()).toHaveLength(1);
     });
 
     it('refuses a body over 16 KB with 413, by its declared length and by what actually arrives', async () => {
@@ -435,7 +460,7 @@ describe.skipIf(!sqlite)('Department application form', () => {
       const main = mainOf(response.html);
       expect(main).toContain('Applications are closed for now');
       expect(main).not.toContain('<form');
-      expect((await post({ ...VALID, website: 'spam' })).status).toBe(403);
+      expect((await post({ ...VALID, leave_empty: 'spam' })).status).toBe(403);
       expect(stored()).toEqual([]);
     });
   });

@@ -62,18 +62,32 @@
  * 不会让一个方块单独留在最后一行；只有十三人在 929px 以下（每行放得下四个）时最后一行仍剩一个。这些断点为 17px 的滚动条留出了余地。
  * 基础的 .person__monogram 规则也用于个人页面上缺少照片时的显示，因此只属于方块的姓名首字规则都限定在 .person 之下。
  *
- * No page scrolls sideways at any width from 320px up, even with long contact details. Text that cannot break, such
- * as an email address, gets overflow-wrap: anywhere wherever a narrow column holds it (the footer lists, the form's
- * privacy note, the About page's contact list and a person's email button), and EmailText lets an address wrap after
- * its @ first. The form's grid uses a minmax(0, 1fr) track, so nothing inside it can widen the form past a phone
- * screen. In the footer, the brand and the contact column share what the two link lists leave (1.5fr each), the
- * brand never narrower than its one-line lockup; without contact details the footer keeps 2fr for the brand. The
- * Group's email fits on one line except from 860px to about 1030px, where it wraps after the @.
- * 从 320px 起，任何宽度下页面都不会横向滚动，联系方式很长时也是如此。无法断开的文字（例如电子邮件地址）只要放在较窄的栏中
- * （页脚列表、表单的隐私说明、关于页面的联系方式列表、个人页面的邮件按钮），就使用 overflow-wrap: anywhere，并由 EmailText
- * 让地址优先在 @ 之后换行。表单的网格使用 minmax(0, 1fr) 轨道，因此其中任何内容都不会把表单撑得比手机屏幕还宽。页脚中，
- * 品牌一栏与联系方式一栏平分两列链接之外的空间（各 1.5fr），品牌一栏不会窄于单行的标志；没有联系方式时，品牌一栏仍为 2fr。
- * 联盟邮箱只在 860px 到约 1030px 之间会在 @ 之后换行，其他宽度都排在一行。
+ * No page scrolls sideways at any width from 280px (the cover screen of a folding phone) up, even with long contact
+ * details. A word too long for its line, such as an email address in an event's summary, breaks instead of running
+ * out of its box (overflow-wrap: break-word on the body). Where a grid or flex column would otherwise grow to fit
+ * such a word, the text gets overflow-wrap: anywhere, which lets the column narrow too (the footer lists, the form's
+ * privacy note, the About page's contact list, a person's email button, a course card's text and everything written
+ * in the editor, which is .prose), and EmailText lets an address wrap after its @ first. The form's grid uses a
+ * minmax(0, 1fr) track, so nothing inside it can widen the form past a phone screen. In the footer, the brand and the
+ * contact column share what the two link lists leave (1.5fr each), the brand never narrower than its one-line lockup;
+ * without contact details the footer keeps 2fr for the brand. The Group's email fits on one line except from 860px to
+ * about 1030px, where it wraps after the @. A button or arrow link with too little room wraps its label and keeps its
+ * icon, at any width; only the header's Member Network button stays on one line. On phones the Menu button never
+ * shrinks and keeps 12px from the brand, which wraps instead; at 340px and below the button is a little narrower, and
+ * at 300px and below it drops its icon. Text also stays inside its own box: the About page's department cards stack
+ * below 440px, where two side by side would leave a word like "correspondence" no room, and never sit three to a row
+ * on a phone; a review session's buttons sit beside its text only while the text keeps at least 12rem, and otherwise
+ * move below it.
+ * 从 280px（折叠屏手机的外屏）起，任何宽度下页面都不会横向滚动，联系方式很长时也是如此。一行放不下的长单词（例如活动简介中的电子邮件地址）
+ * 会断开，而不会超出方框（body 上的 overflow-wrap: break-word）。网格或弹性布局中原本会为容纳这种单词而变宽的栏，其中的文字使用
+ * overflow-wrap: anywhere，让栏也能变窄（页脚列表、表单的隐私说明、关于页面的联系方式列表、个人页面的邮件按钮、课程卡片的文字，
+ * 以及所有在编辑器中写的文字，即 .prose），并由 EmailText 让地址优先在 @ 之后换行。表单的网格使用 minmax(0, 1fr) 轨道，
+ * 因此其中任何内容都不会把表单撑得比手机屏幕还宽。页脚中，品牌一栏与联系方式一栏平分两列链接之外的空间（各 1.5fr），品牌一栏不会窄于
+ * 单行的标志；没有联系方式时，品牌一栏仍为 2fr。联盟邮箱只在 860px 到约 1030px 之间会在 @ 之后换行，其他宽度都排在一行。
+ * 按钮或箭头链接空间不够时，在任何宽度下都会让文字换行并保留图标；只有页眉的 Member Network 按钮始终排在一行。手机上 Menu 按钮
+ * 不会被压缩，并与品牌标志保持 12px 的间距，由品牌标志换行；在 340px 及以下按钮略窄，在 300px 及以下不显示图标。文字也不会超出
+ * 自己的方框：关于页面的部门卡片在 440px 以下上下排列，因为两张并排时 "correspondence" 这样的单词放不下，并且在手机上每行最多两张；
+ * 复习场次的按钮只有在文字仍能保留至少 12rem 时才排在文字旁边，否则移到文字下方。
  */
 export const SITE_CSS = `
 :root {
@@ -113,6 +127,7 @@ body {
   font-family: var(--font-sans);
   font-size: 16px;
   line-height: 1.7;
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
 }
 html[lang="en-CA"] body { line-height: 1.6; }
@@ -146,7 +161,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 32px 0; }
 .lead { font-size: 1.125rem; color: var(--ink-soft); }
 .muted { color: var(--muted); }
 .small { font-size: 0.875rem; }
-.prose { color: var(--ink-soft); }
+.prose { color: var(--ink-soft); overflow-wrap: anywhere; }
 .prose p + p { margin-top: 1em; }
 
 .zh { display: block; margin-top: 1px; color: var(--zh); font-size: 0.72rem; font-weight: 400; letter-spacing: 0.02em; line-height: 1.3; }
@@ -158,7 +173,6 @@ p + .zh-text, .prose + .zh-text { margin-top: 2px; }
 .empty .zh { font-size: 0.68rem; }
 .page-hero .zh, .page-hero .zh-text, .hero .zh, .hero .zh-text, .intro-band .zh-text, .announcement .zh-text { color: rgba(255, 255, 255, 0.5); }
 .cta-band .zh, .cta-band .zh-text { color: rgba(29, 11, 51, 0.5); }
-.prose a { word-break: break-word; }
 
 .eyebrow { margin-bottom: 8px; color: var(--purple-600); font-size: 0.9rem; font-weight: 700; letter-spacing: 0.02em; }
 .section-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 32px; margin-bottom: 36px; }
@@ -169,10 +183,10 @@ p + .zh-text, .prose + .zh-text { margin-top: 2px; }
 .section-link { font-weight: 700; white-space: nowrap; }
 .link-arrow { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; text-decoration: none; }
 .link-arrow:hover { text-decoration: underline; }
-.link-arrow svg { width: 16px; height: 16px; }
+.link-arrow svg { width: 16px; height: 16px; flex: none; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 24px; border: 2px solid transparent; border-radius: 999px; font: inherit; font-weight: 700; font-size: 0.95rem; line-height: 1.2; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
-.btn svg { width: 18px; height: 18px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 24px; border: 2px solid transparent; border-radius: 999px; font: inherit; font-weight: 700; font-size: 0.95rem; line-height: 1.2; text-decoration: none; text-wrap: balance; cursor: pointer; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
+.btn svg { width: 18px; height: 18px; flex: none; }
 .btn--primary { background: var(--purple-700); color: #fff; }
 .btn--primary:hover { background: var(--purple-900); color: #fff; }
 .btn--gold { background: var(--gold-500); color: var(--purple-950); }
@@ -261,10 +275,11 @@ p + .zh-text, .prose + .zh-text { margin-top: 2px; }
 .site-nav__menu-link:hover { background: var(--grey); color: var(--purple-700); }
 .site-nav__menu-link[aria-current] { color: var(--purple-700); background: var(--purple-50); }
 .header-actions { display: none; align-items: center; gap: 10px; margin-left: auto; }
-.mobile-nav { position: relative; margin-left: auto; }
-.mobile-nav > summary { display: inline-flex; flex: none; align-items: center; white-space: nowrap; gap: 8px; padding: 8px 16px; border-radius: 999px; background: var(--purple-700); color: #fff; font-weight: 700; cursor: pointer; list-style: none; }
+.header-actions .btn { white-space: nowrap; }
+.mobile-nav { position: relative; flex: none; margin-left: auto; }
+.mobile-nav > summary { display: inline-flex; align-items: center; white-space: nowrap; gap: 8px; padding: 8px 16px; border-radius: 999px; background: var(--purple-700); color: #fff; font-weight: 700; cursor: pointer; list-style: none; }
 .mobile-nav > summary::-webkit-details-marker { display: none; }
-.mobile-nav > summary svg { width: 18px; height: 18px; }
+.mobile-nav > summary svg { width: 18px; height: 18px; flex: none; }
 .mobile-nav__panel { position: absolute; right: 0; top: calc(100% + 12px); width: min(88vw, 330px); max-height: calc(100vh - 84px); max-height: calc(100dvh - 84px); overflow-y: auto; overscroll-behavior: contain; padding: 8px 0; background: var(--white); border-top: 3px solid var(--purple-700); box-shadow: 0 16px 36px rgba(43, 17, 73, 0.2); }
 .mobile-nav__panel a { display: block; padding: 12px 20px; color: var(--ink); font-weight: 600; text-decoration: none; }
 .mobile-nav__panel a:hover, .mobile-nav__panel a[aria-current] { background: var(--grey); color: var(--purple-700); }
@@ -429,8 +444,7 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
 .profile__bio { font-size: 1.05rem; line-height: 1.85; }
 .profile__contact { padding-top: 20px; border-top: 1px solid var(--line); }
 .profile__contact-title { margin-bottom: 12px; font-size: 1rem; }
-.profile__contact .btn svg { flex: none; }
-.profile__email { white-space: normal; overflow-wrap: anywhere; }
+.profile__email { overflow-wrap: anywhere; }
 
 .dept { padding: 32px; background: var(--grey); }
 .dept + .dept { margin-top: 24px; }
@@ -445,11 +459,14 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
 .course__code { color: var(--purple-800); font-family: var(--font-mono); font-size: 1.3rem; font-weight: 800; text-decoration: none; }
 .course__code:hover { text-decoration: underline; }
 .course__title { color: var(--ink-soft); font-size: 0.95rem; font-weight: 600; }
-.course__text { padding: 14px 24px 0; color: var(--muted); font-size: 0.92rem; }
+.course__text { padding: 14px 24px 0; color: var(--muted); font-size: 0.92rem; overflow-wrap: anywhere; }
 .course__sessions { display: grid; }
 .session-row { display: grid; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--line); }
 .session-row:first-child { border-top: 0; }
-@media (min-width: 640px) { .session-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
+@media (min-width: 640px) {
+  .session-row { display: flex; flex-wrap: wrap; align-items: center; }
+  .session-row__main { flex: 1 1 12rem; }
+}
 .session-row__main { display: grid; gap: 4px; }
 .session-row__label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; color: var(--purple-900); }
 .session-row__when { color: var(--muted); font-size: 0.9rem; }
@@ -457,7 +474,7 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
 .materials { display: flex; flex-wrap: wrap; gap: 8px; }
 .material { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--white); color: var(--purple-700); font-size: 0.85rem; font-weight: 700; text-decoration: none; }
 .material:hover { border-color: var(--purple-700); background: var(--purple-50); }
-.material svg { width: 15px; height: 15px; }
+.material svg { width: 15px; height: 15px; flex: none; }
 
 .detail { display: grid; gap: 48px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 960px) { .detail { grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); } }
@@ -577,10 +594,10 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
 @media (min-width: 860px) {
   .footer-grid { grid-template-columns: minmax(min-content, 1.5fr) repeat(2, minmax(0, 1fr)) minmax(0, 1.5fr); }
   .footer-grid:not(:has(> :nth-child(4))) { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }
+  .footer-brand .brand__sub { white-space: nowrap; }
 }
 .footer-brand .brand { color: var(--purple-900); }
 .footer-brand .brand:hover { text-decoration: none; }
-.footer-brand .brand__sub { white-space: nowrap; }
 .footer-brand p { margin-top: 16px; max-width: 420px; color: var(--muted); overflow-wrap: anywhere; text-wrap: pretty; }
 .footer-col h2 { margin-bottom: 14px; color: var(--purple-700); font-size: 0.95rem; font-weight: 800; }
 .footer-col ul { display: grid; gap: 10px; list-style: none; }
@@ -598,7 +615,9 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
 
 @media (max-width: 640px) {
   .container { padding: 0 18px; }
-  .dept__people, .partner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .site-header__inner { gap: 12px; }
+  .partner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .dept__people { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(11.25rem, 34%)), 1fr)); gap: 12px; }
   .person__monogram { font-size: 2.4rem; }
   .section { padding: 52px 0; }
   .section--tight { padding: 44px 0; }
@@ -617,6 +636,14 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
   .past-list li { flex-wrap: wrap; column-gap: 12px; row-gap: 0; }
   .past-list__date { width: auto; }
   .past-list__title { flex: 1 0 100%; order: 1; }
+}
+
+@media (max-width: 340px) {
+  .mobile-nav > summary { padding: 8px 12px; }
+  .btn { padding-left: 18px; padding-right: 18px; }
+}
+@media (max-width: 300px) {
+  .mobile-nav > summary svg { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -246,7 +246,18 @@ export function ApplicationForm(props: { ctx: PageContext; values: ApplicationFo
 
       <div class="form__trap" aria-hidden="true">
         <label for={HONEYPOT_FIELD}>{t(APPLY, 'honeypotLabel', locale)}</label>
-        <input type="text" id={HONEYPOT_FIELD} name={HONEYPOT_FIELD} tabindex={-1} autocomplete="off" />
+        <input
+          type="text"
+          id={HONEYPOT_FIELD}
+          name={HONEYPOT_FIELD}
+          tabindex={-1}
+          autocomplete="off"
+          data-1p-ignore=""
+          data-lpignore="true"
+          data-bwignore=""
+          data-form-type="other"
+          data-protonpass-ignore="true"
+        />
       </div>
 
       <PrivacyNote email={ctx.settings.contact.email} />

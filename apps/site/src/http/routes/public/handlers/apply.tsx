@@ -39,11 +39,17 @@ export const applySentPage: PageHandler = async (c, locale) => {
   return renderPage(c, ctx, applySentMeta(ctx), <ApplySentPage ctx={ctx} />);
 };
 
-/** Whether a browser says the form was sent from another site. A request without Origin is not refused for that. */
-/** 浏览器是否表明表单来自其他网站。没有 Origin 的请求不会因此被拒绝。 */
+/**
+ * Whether a browser says the form was sent from another site. A request without Origin is not refused for that. A
+ * browser that hides the origin, as some privacy settings make it do, sends Origin "null"; such a form is accepted
+ * only when the browser's Sec-Fetch-Site says it was sent from this site's own page.
+ * 浏览器是否表明表单来自其他网站。没有 Origin 的请求不会因此被拒绝。隐藏来源的浏览器（某些隐私设置会这样做）会发送 Origin "null"；
+ * 只有当浏览器的 Sec-Fetch-Site 表明表单来自本站自己的页面时，这样的提交才会被接受。
+ */
 function fromAnotherSite(c: Context<AppEnv>): boolean {
   const origin = c.req.header('origin');
-  return origin !== undefined && origin !== new URL(c.req.url).origin;
+  if (origin === undefined || origin === new URL(c.req.url).origin) return false;
+  return !(origin === 'null' && c.req.header('sec-fetch-site') === 'same-origin');
 }
 
 /** The body as text, or null when it is larger than MAX_APPLICATION_BYTES, by its declared length or by what arrives. */

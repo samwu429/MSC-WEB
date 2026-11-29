@@ -44,13 +44,17 @@ describe('site stylesheet', () => {
   });
 
   it('gives the footer contact column room for the email and wraps long footer text instead of scrolling the page sideways', () => {
-    expect(SITE_CSS).toMatch(/@media \(min-width: 860px\) \{\n {2}\.footer-grid \{ grid-template-columns: minmax\(min-content, 1\.5fr\) repeat\(2, minmax\(0, 1fr\)\) minmax\(0, 1\.5fr\); \}\n/);
-    // Without contact details the footer has three columns, and the brand keeps the 2fr it had before.
-    // 没有联系方式时页脚只有三栏，品牌一栏保留原来的 2fr。
-    expect(SITE_CSS).toContain('.footer-grid:not(:has(> :nth-child(4))) { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }');
-    // The brand's min-content track is its lockup on one line; the tagline can break anywhere, so it never sets it.
-    // 品牌一栏的 min-content 轨道就是单行的标志；标语可以在任意位置断行，因此不会决定这个宽度。
-    expect(SITE_CSS).toContain('.footer-brand .brand__sub { white-space: nowrap; }');
+    // From 860px the footer has four columns; without contact details it has three, and the brand keeps the 2fr it had
+    // before. The brand's min-content track is its lockup on one line, which only these grids need: below 860px the
+    // footer is one column, where a lockup that cannot wrap could only widen the page.
+    // 从 860px 起页脚有四栏；没有联系方式时只有三栏，品牌一栏保留原来的 2fr。品牌一栏的 min-content 轨道就是单行的标志，只有这些网格需要它：
+    // 860px 以下页脚只有一栏，无法换行的标志只会把页面撑宽。
+    expect(SITE_CSS).toMatch(
+      /@media \(min-width: 860px\) \{\n {2}\.footer-grid \{ grid-template-columns: minmax\(min-content, 1\.5fr\) repeat\(2, minmax\(0, 1fr\)\) minmax\(0, 1\.5fr\); \}\n {2}\.footer-grid:not\(:has\(> :nth-child\(4\)\)\) \{ grid-template-columns: minmax\(0, 2fr\) repeat\(3, minmax\(0, 1fr\)\); \}\n {2}\.footer-brand \.brand__sub \{ white-space: nowrap; \}\n\}/,
+    );
+    expect(SITE_CSS.match(/\.footer-brand \.brand__sub \{/g)).toHaveLength(1);
+    // The tagline can break anywhere, so it never sets the brand's track.
+    // 标语可以在任意位置断行，因此不会决定品牌一栏的宽度。
     for (const selector of ['.footer-brand p', '.footer-col li > a, .footer-col li > span']) {
       expect(rules().find((rule) => rule.selector === selector)?.body).toContain('overflow-wrap: anywhere;');
     }
@@ -147,9 +151,45 @@ describe('site stylesheet', () => {
     expect(rules().find((rule) => rule.selector === '.form__note > div')?.body).toContain('overflow-wrap: anywhere;');
   });
 
+  it('fits a 280px screen: the Menu button keeps its size and its icon, and long text stays in its box', () => {
+    // On phones the brand wraps instead of squeezing the Menu button or its icon; the button narrows at 340px and
+    // drops its icon at 300px.
+    // 手机上由品牌标志换行，而不是压缩 Menu 按钮或其图标；按钮在 340px 时变窄，在 300px 时不显示图标。
+    expect(SITE_CSS).toContain('.mobile-nav { position: relative; flex: none; margin-left: auto; }');
+    expect(SITE_CSS).toMatch(/@media \(max-width: 640px\) \{\n {2}\.container \{ padding: 0 18px; \}\n {2}\.site-header__inner \{ gap: 12px; \}\n/);
+    expect(SITE_CSS).toMatch(
+      /@media \(max-width: 340px\) \{\n {2}\.mobile-nav > summary \{ padding: 8px 12px; \}\n {2}\.btn \{ padding-left: 18px; padding-right: 18px; \}\n\}\n@media \(max-width: 300px\) \{\n {2}\.mobile-nav > summary svg \{ display: none; \}\n\}/,
+    );
+    // Two department cards side by side need 440px; below that they stack, so no word runs out of its card. A card
+    // takes at least a third of the row, so a phone never shows three to a row.
+    // 两张部门卡片并排需要 440px；更窄时卡片上下排列，任何单词都不会超出卡片。每张卡片至少占一行的三分之一，因此手机上每行不会出现三张。
+    expect(SITE_CSS).toContain('.dept__people { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(11.25rem, 34%)), 1fr)); gap: 12px; }');
+    // Any word too long for its line breaks, such as an email in an event's summary; a course's description and
+    // everything else written in the editor also let the column around them narrow.
+    // 任何一行放不下的单词都会断开，例如活动简介中的电子邮件地址；课程介绍以及其他所有在编辑器中写的文字还会让所在的栏变窄。
+    expect(rules().find((rule) => rule.selector === 'body')?.body).toContain('overflow-wrap: break-word;');
+    for (const selector of ['.course__text', '.prose']) {
+      expect(rules().find((rule) => rule.selector === selector)?.body, selector).toContain('overflow-wrap: anywhere;');
+    }
+    // A review session's buttons sit beside its text only while the text keeps at least 12rem; otherwise they move below it.
+    // 复习场次的按钮只有在文字仍能保留至少 12rem 时才排在文字旁边，否则移到文字下方。
+    expect(SITE_CSS).toMatch(
+      /@media \(min-width: 640px\) \{\n {2}\.session-row \{ display: flex; flex-wrap: wrap; align-items: center; \}\n {2}\.session-row__main \{ flex: 1 1 12rem; \}\n\}/,
+    );
+  });
+
+  it("wraps a button's label and keeps its icon when the button has too little room, except the header's one-line button", () => {
+    const button = rules().find((rule) => rule.selector === '.btn')?.body;
+    expect(button).toContain('text-wrap: balance;');
+    expect(button).not.toContain('white-space: nowrap;');
+    expect(SITE_CSS).toContain('.header-actions .btn { white-space: nowrap; }');
+    for (const selector of ['.btn svg', '.link-arrow svg', '.material svg', '.mobile-nav > summary svg']) {
+      expect(rules().find((rule) => rule.selector === selector)?.body, selector).toContain('flex: none;');
+    }
+  });
+
   it("lets a person's email button and the About page's contact values wrap instead of widening the page", () => {
-    expect(rules().find((rule) => rule.selector === '.profile__email')?.body).toBe('white-space: normal; overflow-wrap: anywhere;');
-    expect(SITE_CSS).toContain('.profile__contact .btn svg { flex: none; }');
+    expect(rules().find((rule) => rule.selector === '.profile__email')?.body).toBe('overflow-wrap: anywhere;');
     expect(rules().find((rule) => rule.selector === '.info-list__value')?.body).toContain('overflow-wrap: anywhere;');
   });
 
