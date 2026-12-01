@@ -1,7 +1,7 @@
 import type { PageContext } from '../context';
 import { COMMON, t } from '../i18n/strings';
 import { ACADEMIC_PAGE_PATHS, APPLY_PATH, SECTION_PATHS, sitePath } from '../routing/paths';
-import { BookMark, Icon, type IconName } from '../components/Icon';
+import { BrandMark, Icon, type IconName } from '../components/Icon';
 import { Bi, BiText, EmailLink, MediaImage, MobileOnlyNote, RecognitionLink } from '../components/common';
 import { hasContactDetails } from '../components/contact';
 
@@ -40,7 +40,7 @@ export function SiteFooter({ ctx }: { ctx: PageContext }) {
         <div class="footer-grid">
           <div class="footer-brand">
             <a class="brand" href={sitePath('/')}>
-              <BookMark class="brand__mark" />
+              <BrandMark class="brand__mark" />
               <span class="brand__text">
                 <span class="brand__name">UTMMSC</span>
                 <span class="brand__sub">

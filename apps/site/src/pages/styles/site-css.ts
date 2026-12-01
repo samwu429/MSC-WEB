@@ -1,11 +1,11 @@
 /**
  * The public site's single stylesheet. The look is an institutional event site: a utility bar over a white header,
- * a full-width photo banner, full-width bands of the logo's deep purple, bold sans-serif headings, and white pages
- * that alternate with a cool light grey carrying a trace of the purple. Gold, the logo's other colour, marks the
- * main actions and accents on purple, and one red (--red-700) marks answers a form needs fixed. Pages use the class
- * vocabulary below rather than inline styles (the content security policy forbids inline style attributes on public pages).
- * 公开网站唯一的样式表。整体风格是机构活动网站：白色页眉上方有一条工具栏、通栏大图横幅、标志深紫色的通栏色带、加粗的无衬线标题，
- * 白色板块与带一点紫调的冷浅灰板块交替。标志的另一种颜色金色用于主要操作和紫色上的点缀，唯一的红色（--red-700）标出表单中需要修改的回答。
+ * a full-width photo banner, full-width bands of deep purple, bold sans-serif headings, and white pages that alternate
+ * with a cool light grey carrying a trace of the purple. Gold marks the main actions and accents on purple, and one
+ * red (--red-700) marks answers a form needs fixed. Pages use the class vocabulary below rather than inline styles
+ * (the content security policy forbids inline style attributes on public pages).
+ * 公开网站唯一的样式表。整体风格是机构活动网站：白色页眉上方有一条工具栏、通栏大图横幅、深紫色的通栏色带、加粗的无衬线标题，
+ * 白色板块与带一点紫调的冷浅灰板块交替。金色用于主要操作和紫色上的点缀，唯一的红色（--red-700）标出表单中需要修改的回答。
  * 页面使用下面的类名，而不是行内样式（公开页面的内容安全策略禁止行内 style 属性）。
  *
  * Class vocabulary / 类名一览
@@ -101,9 +101,10 @@
  * Punctuation"), because the Chinese fonts listed first draw them full-width ("I’ m"); Chinese text (:lang(zh))
  * keeps the Chinese fonts' own. A printed page shows the photo banner, the purple bands and the gold Join band as
  * dark text on white, whether or not the print dialog prints backgrounds; without backgrounds only chips, date badges
- * and photo captions keep their fill. Chinese lines and the Past chip print darker than on screen. Cards, stats,
- * people, info rows and session rows are not split across pages, a heading stays with what follows it, and the home
- * page's stats stay with their title. A person's email and profile link print as plain text under Contact.
+ * and photo captions keep their fill, and an event without a photo shows the logo's mark in purple. Chinese lines and
+ * the Past chip print darker than on screen. Cards, stats, people, info rows and session rows are not split across
+ * pages, a heading stays with what follows it, and the home page's stats stay with their title. A person's email and
+ * profile link print as plain text under Contact.
  * 从 280px（折叠屏手机的外屏）起，任何宽度下页面都不会横向滚动，联系方式很长、编辑者的文字中有网址或文件名时也是如此。一行放不下的
  * 长单词（例如活动简介中的电子邮件地址）会断开，而不会超出方框（body 上的 overflow-wrap: break-word）。网格或弹性布局中原本会为
  * 容纳这种单词而变宽的栏，其中的文字使用 overflow-wrap: anywhere，让栏也能变窄（页脚列表、表单的隐私说明、关于页面的联系方式列表、
@@ -127,9 +128,9 @@
  * 照片铺满变高的方块。用键盘聚焦照片的链接时，焦点框画在方块外围，因为方块会裁掉画在链接本身周围的焦点框。
  * 英文文字中的引号、撇号、间隔点与省略号取自拉丁字体（"Latin Punctuation"），因为排在前面的中文字体会把它们画成全角（"I’ m"）；
  * 中文文字（:lang(zh)）仍使用中文字体自己的标点。打印时，无论打印对话框是否打印背景，大图横幅、紫色色带与金色的加入色带都显示为
- * 白底深色文字；不打印背景时只有标签、日期徽章与照片说明保留底色。中文辅助文字与 "Past" 标签打印得比屏幕上更深。卡片、数据、
- * 人物、信息行与场次不会被分页拆开，标题与其后的内容在同一页，首页的数据与其标题也在同一页。个人页面的邮箱与主页链接以普通文字
- * 打印在 "Contact" 标题下。
+ * 白底深色文字；不打印背景时只有标签、日期徽章与照片说明保留底色，没有照片的活动显示紫色的标志图形。中文辅助文字与 "Past" 标签
+ * 打印得比屏幕上更深。卡片、数据、人物、信息行与场次不会被分页拆开，标题与其后的内容在同一页，首页的数据与其标题也在同一页。
+ * 个人页面的邮箱与主页链接以普通文字打印在 "Contact" 标题下。
  */
 export const SITE_CSS = `
 @font-face { font-family: "Latin Punctuation"; src: local("Segoe UI"), local("SegoeUI"), local("Helvetica Neue"), local("HelveticaNeue"), local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"); unicode-range: U+00B7, U+2018-2019, U+201C-201D, U+2026; }
@@ -265,7 +266,7 @@ p + .zh-text, .prose + .zh-text { margin-top: 2px; }
 .card__media { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: var(--purple-100); }
 .card__media img { width: 100%; height: 100%; object-fit: cover; }
 .card__placeholder { position: relative; display: grid; place-items: center; width: 100%; height: 100%; background: var(--purple-800); }
-.card__placeholder svg { width: 60px; height: 48px; }
+.card__placeholder svg { width: 56px; height: 56px; }
 .card__placeholder--teal { background: var(--teal-700); }
 .card__body { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 20px 22px 24px; }
 .card__title { font-size: 1.15rem; line-height: 1.4; }
@@ -300,7 +301,7 @@ p + .zh-text, .prose + .zh-text { margin-top: 2px; }
 .container:is(.topbar__inner, .site-header__inner) { max-width: max(var(--container), 62.5rem); }
 .brand { display: inline-flex; align-items: center; gap: 12px; color: var(--purple-900); text-decoration: none; }
 .brand:hover { color: var(--purple-900); }
-.brand__mark { width: 42px; height: 33px; flex: none; }
+.brand__mark { width: 42px; height: 42px; flex: none; }
 .brand__text { display: flex; flex-direction: column; line-height: 1.15; }
 .brand__name { font-size: 1.2rem; font-weight: 800; letter-spacing: 0.02em; }
 .brand__sub { color: var(--purple-600); font-size: 0.75rem; font-weight: 600; }
@@ -609,6 +610,7 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
 
 .empty { padding: 40px 24px; background: var(--white); border: 1px dashed var(--line-strong); color: var(--muted); text-align: center; }
 .empty strong { display: block; margin-bottom: 6px; color: var(--ink-soft); font-size: 1.05rem; }
+.empty .brand__mark { margin: 0 auto 12px; }
 
 .mobile-note { display: flex; align-items: flex-start; gap: 6px; margin-top: 10px; color: var(--muted); font-size: 0.8rem; line-height: 1.4; }
 .mobile-note svg { flex: none; width: 14px; height: 14px; margin-top: 1px; }
@@ -652,7 +654,7 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
   .footer-grid:not(:has(> :nth-child(4))) { grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)); }
   .footer-brand .brand__sub { white-space: nowrap; }
 }
-.footer-brand .brand { color: var(--purple-900); }
+.footer-brand .brand { color: var(--purple-900); vertical-align: top; }
 .footer-brand .brand:hover { text-decoration: none; }
 .footer-brand p { margin-top: 16px; max-width: 420px; color: var(--muted); overflow-wrap: anywhere; text-wrap: pretty; }
 .footer-col h2 { margin-bottom: 14px; color: var(--purple-700); font-size: 0.95rem; font-weight: 800; }
@@ -721,7 +723,8 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
   .tab[aria-current="page"] { text-decoration: underline; }
   :root { --zh: var(--muted); }
   .chip--past { color: var(--ink-soft); }
-  .cta-band { background: none; }
+  .cta-band, .card__placeholder { background: none; }
+  .card__placeholder svg { fill: #5d388a; }
   .chip, .datebox, .gallery__item figcaption { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .card { overflow: visible; }
   .card, .stat, .person, .partner, .profile__photo, .info-list__row, .session-row, .section-head { break-inside: avoid; }

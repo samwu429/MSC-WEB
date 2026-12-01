@@ -105,6 +105,23 @@ describe.skipIf(!sqlite)('site shell', () => {
     });
   });
 
+  describe('logo', () => {
+    it("shows the logo's mark beside the site's own name in the header and the footer, on the 404 page and as the tab icon", async () => {
+      // The mark is the artwork's own path in the logo's purple; the words beside it are the site's, not the artwork's.
+      // 图形是原图稿的路径，使用标志的紫色；旁边的文字是网站自己的文字，而不是图稿中的文字。
+      const { html } = await get('/nothing-here');
+      const mark = '<svg class="brand__mark" viewBox="0 0 155 156.67" width="40" height="40" fill="#5D388A" aria-hidden="true" focusable="false"><path d="M0 33.84L0 108.67C';
+      const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+      expect(occurrences(headerOf(html), mark)).toBe(1);
+      expect(occurrences(footerOf(html), mark)).toBe(1);
+      expect(occurrences(main, mark)).toBe(1);
+      expect(occurrences(headerOf(html), '<span class="brand__name">UTMMSC</span>')).toBe(1);
+      expect(occurrences(footerOf(html), '<span class="brand__name">UTMMSC</span>')).toBe(1);
+      expect(html).not.toContain('viewBox="0 0 168 132"');
+      expect(html).toContain('<link rel="icon" href="/static/brand/icon.svg" type="image/svg+xml"/>');
+    });
+  });
+
   describe('header', () => {
     it('has no language switch and no alternate-language links', async () => {
       const html = (await get('/events?type=academic')).html;

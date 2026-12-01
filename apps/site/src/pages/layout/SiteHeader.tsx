@@ -1,7 +1,7 @@
 import type { PageContext } from '../context';
 import { COMMON, t } from '../i18n/strings';
 import { sitePath, siteHref } from '../routing/paths';
-import { BookMark, Icon } from '../components/Icon';
+import { BrandMark, Icon } from '../components/Icon';
 import { Bi, BiText } from '../components/common';
 import { navItems, type NavItem } from './navigation';
 
@@ -100,7 +100,7 @@ export function SiteHeader({ ctx, navPath }: { ctx: PageContext; navPath: string
       <header class="site-header">
         <div class="container site-header__inner">
           <a class="brand" href={sitePath('/')} aria-label={`UTMMSC ${t(COMMON, 'siteName', locale)}`}>
-            <BookMark class="brand__mark" />
+            <BrandMark class="brand__mark" />
             <span class="brand__text">
               <span class="brand__name">UTMMSC</span>
               <span class="brand__sub">

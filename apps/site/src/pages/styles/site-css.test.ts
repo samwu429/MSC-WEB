@@ -332,6 +332,19 @@ describe('site stylesheet', () => {
     expect(rules().find((rule) => rule.selector === '.gallery__item:has(> a:focus-visible)')?.body).toBe('outline: 3px solid var(--gold-500); outline-offset: 2px;');
   });
 
+  it("keeps the logo's mark as wide as the header was fitted to, and square like the mark", () => {
+    // The phone header fits from 280px with a 42px-wide mark; the mark is about square, so it keeps that width.
+    // 手机页眉从 280px 起按 42px 宽的图形排版；图形近似正方形，因此保持这个宽度。
+    expect(rules().find((rule) => rule.selector === '.brand__mark')?.body).toBe('width: 42px; height: 42px; flex: none;');
+    // On an error page the mark is centred over the title; as a block (img, svg) it would sit at the box's left edge.
+    // 错误页面上图形在标题上方居中；作为块级元素（img、svg）它原本会贴在方框左边。
+    expect(rules().find((rule) => rule.selector === '.empty .brand__mark')?.body).toBe('margin: 0 auto 12px;');
+    // In the footer the brand is an inline-flex box on a line of its own; aligned to the line's top, the taller mark
+    // does not push the tagline below it further down.
+    // 页脚中品牌是独占一行的 inline-flex 方框；与行顶对齐后，较高的图形不会把其下的标语往下推。
+    expect(rules().find((rule) => rule.selector === '.footer-brand .brand')?.body).toBe('color: var(--purple-900); vertical-align: top;');
+  });
+
   it('rounds a material pill that wraps into a rounded rectangle instead of an oval that cuts into its lines', () => {
     // Half of a one-line pill's height: half its line, its 6px padding and 1px border.
     // 单行胶囊高度的一半：行高的一半，加上 6px 内边距与 1px 边框。
@@ -340,12 +353,12 @@ describe('site stylesheet', () => {
 
   it('prints the photo banner and the purple and gold bands as dark text on white, whether or not backgrounds are printed', () => {
     // Printing every background (print-color-adjust: exact on the body) turned pages into large purple and dark blocks;
-    // without backgrounds the bands' white text printed light grey. So in print the bands and the gold Join band drop
-    // their fill and photo, their text turns dark, and only small marks whose colour carries meaning keep it. Every
-    // colour line is pinned: without any one of them, some text in the bands would print white, gold or
-    // half-transparent on white.
+    // without backgrounds the bands' white text printed light grey. So in print the bands, the gold Join band and the
+    // coloured placeholder of an event without a photo drop their fill and photo, their text turns dark, and only
+    // small marks whose colour carries meaning keep it. Every colour line is pinned: without any one of them, some
+    // text in the bands would print white, gold or half-transparent on white.
     // 打印所有背景（body 上的 print-color-adjust: exact）会让页面变成大片紫色与深色；不打印背景时，色带上的白字又会打印成浅灰。
-    // 因此打印时色带与金色的加入色带去掉底色与照片，文字改为深色，只有颜色带有含义的小标记保留颜色。
+    // 因此打印时色带、金色的加入色带与没有照片的活动的彩色占位图去掉底色与照片，文字改为深色，只有颜色带有含义的小标记保留颜色。
     // 每一行颜色规则都被固定：少了任何一行，色带中的某些文字就会以白色、金色或半透明打印在白底上。
     const print = printBlock();
     for (const line of [
@@ -357,7 +370,8 @@ describe('site stylesheet', () => {
       '  .hero__eyebrow, .intro-band__mark, .intro-band .hero__intro a, .page-hero .eyebrow, .page-hero .doc-link, .page-hero .notice strong, .page-hero .notice svg, .page-hero .meta__item svg, .page-hero a:not(.btn):not(.tab):not(.backlink) { color: var(--purple-700); }',
       '  .hero .zh, .hero .zh-text, .page-hero .zh, .page-hero .zh-text, .intro-band .zh-text, .intro-band .hero__intro.zh-text, .cta-band .zh, .cta-band .zh-text { color: var(--zh); }',
       '  .tab[aria-current="page"] { text-decoration: underline; }',
-      '  .cta-band { background: none; }',
+      '  .cta-band, .card__placeholder { background: none; }',
+      '  .card__placeholder svg { fill: #5d388a; }',
       '  .chip, .datebox, .gallery__item figcaption { -webkit-print-color-adjust: exact; print-color-adjust: exact; }',
     ]) {
       expect(print).toContain(line);

@@ -57,6 +57,10 @@ describe.skipIf(!sqlite)('events pages', () => {
     expect(upcoming).toContain('chip chip--ongoing');
     expect(upcoming).not.toContain('/events/welcome-week');
     expect(upcoming).toContain('<a class="card__link" href="/events/mid-autumn-night">Mid-Autumn Night<span class="zh" lang="zh-CN">中秋晚会</span></a>');
+    // An event without a photo shows the logo's mark in white on its category's colour.
+    // 没有照片的活动在其类别的颜色上显示白色的标志图形。
+    expect(upcoming).toContain('<div class="card__placeholder card__placeholder--teal"><svg viewBox="0 0 155 156.67" width="40" height="40" fill="#ffffff" aria-hidden="true" focusable="false"><path d="M0 33.84L0 108.67C');
+    expect(upcoming).toContain('<div class="card__placeholder"><svg viewBox="0 0 155 156.67" width="40" height="40" fill="#ffffff"');
     expect(past).toContain('/events/welcome-week');
     expect(past).toContain('Welcome Week<span class="zh" lang="zh-CN">迎新周</span>');
     expect(html).not.toContain('secret-plan');

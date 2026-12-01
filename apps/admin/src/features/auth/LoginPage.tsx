@@ -3,6 +3,7 @@ import type { SessionOptionsResponse } from '@msc-web/content';
 import { sessionApi } from '../../shared/api/endpoints';
 import { errorMessage } from '../../shared/forms/issues';
 import { useSession } from '../../shared/session/SessionProvider';
+import { BrandMark } from '../../shared/ui/BrandMark';
 import { Button } from '../../shared/ui/Button';
 import { Notice } from '../../shared/ui/feedback';
 
@@ -91,16 +92,7 @@ export function LoginPage({ expired = false }: { expired?: boolean }) {
   const content = (
     <div className="w-full max-w-md">
       <div className="mb-8 text-center">
-        <svg className="mx-auto h-12 w-16" viewBox="0 0 168 132" aria-hidden="true">
-          <path d="M 0 132 L 0 6 L 74 30 L 74 132 Z" fill="#5B2A86" />
-          <path d="M 94 132 L 94 30 L 168 6 L 168 132 Z" fill="#5B2A86" />
-          <rect x="16" y="46" width="40" height="4" fill="#FFD23F" />
-          <rect x="16" y="64" width="40" height="4" fill="#FFD23F" />
-          <rect x="16" y="82" width="40" height="4" fill="#FFD23F" />
-          <rect x="112" y="46" width="40" height="4" fill="#FFD23F" />
-          <rect x="112" y="64" width="40" height="4" fill="#FFD23F" />
-          <rect x="112" y="82" width="40" height="4" fill="#FFD23F" />
-        </svg>
+        <BrandMark className="mx-auto h-14 w-14" />
         <Heading id={titleId} className="mt-4 text-2xl font-bold text-brand-900">
           {expired ? '登录已过期' : 'UTMMSC 官网后台'}
         </Heading>

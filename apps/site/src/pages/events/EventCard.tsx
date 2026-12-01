@@ -1,7 +1,7 @@
 import { eventKindLabel, eventStatus, formatTimeRange, formatLongDate, isInterestClass, wallDateOf, type SiteEvent } from '@msc-web/content';
 import type { PageContext } from '../context';
 import { Bi, DateBox, MediaImage, MetaItem, StatusChip, fallbackLang, txt } from '../components/common';
-import { BookMark } from '../components/Icon';
+import { BrandMark } from '../components/Icon';
 import { sitePath } from '../routing/paths';
 
 /** The address of an event's own page. */
@@ -37,7 +37,7 @@ export function EventCard(props: { event: SiteEvent; ctx: PageContext }) {
           <MediaImage mediaKey={event.coverKey} alt="" />
         ) : (
           <div class={event.category === 'extracurricular' ? 'card__placeholder card__placeholder--teal' : 'card__placeholder'}>
-            <BookMark light />
+            <BrandMark light />
           </div>
         )}
         <div class="card__badges">

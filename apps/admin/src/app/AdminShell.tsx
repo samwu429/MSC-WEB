@@ -2,21 +2,7 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { visibleNavItems } from '../shared/navigation';
 import { useSession } from '../shared/session/SessionProvider';
-
-function BookMark({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 168 132" aria-hidden="true">
-      <path d="M 0 132 L 0 6 L 74 30 L 74 132 Z" fill="#5B2A86" />
-      <path d="M 94 132 L 94 30 L 168 6 L 168 132 Z" fill="#5B2A86" />
-      {[46, 64, 82].map((y) => (
-        <g key={y} fill="#FFD23F">
-          <rect x="16" y={y} width="40" height="4" />
-          <rect x="112" y={y} width="40" height="4" />
-        </g>
-      ))}
-    </svg>
-  );
-}
+import { BrandMark } from '../shared/ui/BrandMark';
 
 /**
  * The signed-in frame: sidebar with the sections this officer may edit, who is signed in, a link to the public
@@ -66,7 +52,7 @@ export function AdminShell() {
       <aside className="border-b border-line bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:border-b-0 lg:border-r">
         <div className="flex items-center justify-between gap-3 px-5 py-4">
           <a href="/" className="flex items-center gap-3" title="打开公开网站">
-            <BookMark className="h-8 w-10" />
+            <BrandMark className="h-10 w-10 shrink-0" />
             <span className="leading-tight">
               <span className="block text-lg font-bold text-brand-900">UTMMSC</span>
               <span className="block text-xs text-ink-muted">官网后台</span>

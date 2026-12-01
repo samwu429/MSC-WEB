@@ -5,6 +5,8 @@
  * 含义由旁边的文字表达。
  */
 
+import { BRAND_MARK_PATH, BRAND_MARK_VIEWBOX, BRAND_PURPLE } from '@msc-web/content';
+
 const PATHS = {
   calendar: 'M7 3v3M17 3v3M4 9h16M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z',
   clock: 'M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z',
@@ -58,21 +60,14 @@ export function Icon({ name, class: className }: { name: IconName; class?: strin
 }
 
 /**
- * The open-book mark from the UTMMSC logo: two purple pages with three gold rules each.
- * UTMMSC 标志中的翻开的书：两页紫色书页，每页三道金色横线。
+ * The mark from the UTMMSC logo (BRAND_MARK_PATH) in the logo's purple, or in white with `light`, for a coloured
+ * background.
+ * UTMMSC 标志中的图形（BRAND_MARK_PATH），使用标志的紫色；`light` 时为白色，用于有底色的背景。
  */
-export function BookMark({ class: className, light = false }: { class?: string; light?: boolean }) {
-  const page = light ? '#ffffff' : '#5B2A86';
+export function BrandMark({ class: className, light = false }: { class?: string; light?: boolean }) {
   return (
-    <svg class={className} viewBox="0 0 168 132" width="40" height="32" aria-hidden="true" focusable="false">
-      <path d="M 0 132 L 0 6 L 74 30 L 74 132 Z" fill={page} />
-      <path d="M 94 132 L 94 30 L 168 6 L 168 132 Z" fill={page} />
-      <rect x="16" y="46" width="40" height="4" fill="#FFD23F" />
-      <rect x="16" y="64" width="40" height="4" fill="#FFD23F" />
-      <rect x="16" y="82" width="40" height="4" fill="#FFD23F" />
-      <rect x="112" y="46" width="40" height="4" fill="#FFD23F" />
-      <rect x="112" y="64" width="40" height="4" fill="#FFD23F" />
-      <rect x="112" y="82" width="40" height="4" fill="#FFD23F" />
+    <svg class={className} viewBox={BRAND_MARK_VIEWBOX} width="40" height="40" fill={light ? '#ffffff' : BRAND_PURPLE} aria-hidden="true" focusable="false">
+      <path d={BRAND_MARK_PATH} />
     </svg>
   );
 }

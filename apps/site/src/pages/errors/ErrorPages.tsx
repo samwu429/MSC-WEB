@@ -6,14 +6,14 @@ import { Bi, BiText, type Copy } from '../components/common';
 import { COMMON, t } from '../i18n/strings';
 import { renderPage } from '../render';
 import { sitePath } from '../routing/paths';
-import { BookMark } from '../components/Icon';
+import { BrandMark } from '../components/Icon';
 
 function Message({ ctx, title, text }: { ctx: PageContext; title: Copy; text: Copy }) {
   return (
     <section class="section">
       <div class="container">
         <div class="empty">
-          <BookMark class="brand__mark" />
+          <BrandMark class="brand__mark" />
           <h1 class="section-title">
             <Bi text={title} />
           </h1>
