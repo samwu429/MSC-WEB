@@ -74,7 +74,7 @@ On localhost the sign-in page offers a developer sign-in with `DEV_ADMIN_TOKEN`.
 The D1 database `msc-web` and the R2 bucket `msc-web-media` exist in the account that hosts the UTMMSC Workers, and `apps/site/wrangler.jsonc` names them. To publish a change, run inside `apps/site` after `npx wrangler login` with that account:
 
 ```bash
-npm run deploy                            # builds the admin app, applies new migrations, deploys msc-web
+npm run deploy                            # runs the tests, builds the admin app, applies new migrations, deploys msc-web
 ```
 
 Pushing to `main` only runs the checks; it does not publish. The front door is the UTMMSC repository's site Worker (`npm run deploy:site` there). Its `WEB` service binding sends every path the member network does not use (`/`, `/events`, `/admin/` and so on) to `msc-web`; `/UTMMSC/`, `/api/` and `/download/` stay with the member network. It only needs redeploying when its own code changes.
@@ -90,4 +90,4 @@ Pushing to `main` only runs the checks; it does not publish. The front door is t
 | `npm run test` | Vitest across all workspaces (D1 tests run on Node's built-in SQLite) |
 | `npm run build` | Build the admin app and stage the Worker's static files |
 | `npm run dev` | Run the Worker locally with local D1 and R2 |
-| `npm run deploy` | Build, migrate the remote database and deploy `msc-web` |
+| `npm run deploy` | Test, build, migrate the remote database and deploy `msc-web` |

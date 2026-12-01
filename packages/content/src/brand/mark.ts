@@ -16,3 +16,14 @@ export const BRAND_MARK_VIEWBOX = '0 0 155 156.67';
 /** The logo's purple, as the artwork gives it (0.365 0.22 0.541 in sRGB). */
 /** 标志的紫色，取自原图稿（sRGB 下的 0.365 0.22 0.541）。 */
 export const BRAND_PURPLE = '#5D388A';
+
+/**
+ * The address the public pages and the backend link as the tab icon: apps/site/static/brand/icon.svg with a hash of
+ * its content. A browser goes on showing the icon it has for an address for days after the file changes, so a new icon
+ * needs a new address; a site test checks the hash against the file, and a backend test checks that its page links
+ * this address.
+ * 公开页面与后台作为标签页图标链接的地址：apps/site/static/brand/icon.svg，并附带其内容的哈希值。文件更改后，浏览器
+ * 仍会在数天内沿用某个地址下已有的图标，因此新图标需要新地址；网站的测试会核对哈希值与文件一致，后台的测试会检查其页面
+ * 链接的是这个地址。
+ */
+export const BRAND_ICON_PATH = '/static/brand/icon.svg?v=4e67f850';

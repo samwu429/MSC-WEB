@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node scripts/stage.mjs && wrangler dev",
     "stage": "node scripts/stage.mjs",
-    "deploy": "npm --prefix ../.. run build && wrangler d1 migrations apply msc-web --remote && wrangler deploy",
+    "deploy": "npm --prefix ../.. test && npm --prefix ../.. run build && wrangler d1 migrations apply msc-web --remote && wrangler deploy",
     "migrate:local": "wrangler d1 migrations apply msc-web --local",
     "migrate:remote": "wrangler d1 migrations apply msc-web --remote",
     "seed:local": "wrangler d1 execute msc-web --local --file seed/dev.sql",

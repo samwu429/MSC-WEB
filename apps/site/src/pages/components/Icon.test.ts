@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { BRAND_MARK_PATH, BRAND_PURPLE } from '@msc-web/content';
+import { BRAND_ICON_PATH, BRAND_MARK_PATH, BRAND_PURPLE } from '@msc-web/content';
 import { SITE_CSS } from '../styles/site-css';
+import { fnv1a } from '../styles/stylesheet';
 
 interface FsModule {
   readFileSync(path: URL, encoding: 'utf8'): string;
@@ -28,6 +29,12 @@ describe.skipIf(!fs)('the logo files in /static/brand', () => {
     // The light purple is 5.3:1 on Chrome's dark tabs, against 1.4:1 for the logo purple.
     // 浅紫色在 Chrome 深色标签上为 5.3:1，标志紫色只有 1.4:1。
     expect(brandFile('icon.svg')).toContain('<style>@media (prefers-color-scheme: dark) { path { fill: #B9A3D6; } }</style>');
+  });
+
+  it('links the tab icon at an address with the hash of icon.svg, so a changed icon reaches browsers that have the old one', () => {
+    // A browser keeps the icon it has for an address; when this fails after icon.svg changed, use the hash it expects.
+    // 浏览器会沿用某个地址下已有的图标；icon.svg 修改后若此处失败，请改用测试期望的哈希值。
+    expect(BRAND_ICON_PATH).toBe(`/static/brand/icon.svg?v=${fnv1a(brandFile('icon.svg'))}`);
   });
 
   it('prints the mark of an event without a photo in the logo purple', () => {

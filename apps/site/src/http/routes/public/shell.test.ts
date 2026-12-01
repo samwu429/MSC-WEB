@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { BRAND_ICON_PATH } from '@msc-web/content';
 import { app } from '../../app';
 import { createTestEnv, testExecutionContext, type TestEnv } from '../../testing/test-env';
 import { sqlite } from '../../../infrastructure/d1/testing/sqlite-d1';
@@ -118,7 +119,7 @@ describe.skipIf(!sqlite)('site shell', () => {
       expect(occurrences(headerOf(html), '<span class="brand__name">UTMMSC</span>')).toBe(1);
       expect(occurrences(footerOf(html), '<span class="brand__name">UTMMSC</span>')).toBe(1);
       expect(html).not.toContain('viewBox="0 0 168 132"');
-      expect(html).toContain('<link rel="icon" href="/static/brand/icon.svg" type="image/svg+xml"/>');
+      expect(html).toContain(`<link rel="icon" href="${BRAND_ICON_PATH}" type="image/svg+xml"/>`);
     });
   });
 

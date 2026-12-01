@@ -1,4 +1,4 @@
-import { localeTag } from '@msc-web/content';
+import { BRAND_ICON_PATH, localeTag } from '@msc-web/content';
 import type { PageContext } from '../context';
 import { COMMON, t } from '../i18n/strings';
 import { sitePath } from '../routing/paths';
@@ -57,7 +57,7 @@ export function Document({ ctx, meta, children }: { ctx: PageContext; meta: Page
         <meta property="og:image" content={image} />
         <meta property="og:locale" content="en_CA" />
         <meta name="twitter:card" content="summary_large_image" />
-        <link rel="icon" href="/static/brand/icon.svg" type="image/svg+xml" />
+        <link rel="icon" href={BRAND_ICON_PATH} type="image/svg+xml" />
         <link rel="stylesheet" href={STYLESHEET_PATH} />
       </head>
       <body>
