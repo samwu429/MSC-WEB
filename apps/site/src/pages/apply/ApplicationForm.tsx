@@ -113,10 +113,17 @@ function RateLimitedNotice() {
   );
 }
 
-/** Who reads an application and for how long it is kept, with the way to change or withdraw it when the Group has an email. */
-/** 谁能看到申请、申请保留多久；联盟填写了邮箱时，还说明如何修改或撤回申请。 */
+/**
+ * Who reads an application and for how long it is kept, with the way to change or withdraw it when the Group has an
+ * email. The address has a line of its own below both languages, so it is never pushed to the next line, and as
+ * EmailLink it breaks only when it is wider than the note: after its @, and, where the domain alone is wider than the
+ * note, at the line's end. Inside a sentence it would break after its @ even when the whole address fitted on the next
+ * line, or, without that break, inside its domain.
+ * 谁能看到申请、申请保留多久；联盟填写了邮箱时，还说明如何修改或撤回申请。地址在两种语言之下单独占一行，因此不会被挤到下一行；
+ * 作为 EmailLink，它只在比说明栏更宽时才换行：在 @ 之后；若域名本身也比说明栏宽，则在行末断开。若放在句子中，它会在整个地址
+ * 放得进下一行时仍在 @ 之后断开，或在没有这个换行点时从域名中间断开。
+ */
 function PrivacyNote({ email }: { email: string }) {
-  const link = () => <EmailLink email={email} />;
   return (
     <div class="form__note">
       <Icon name="shield" />
@@ -124,15 +131,12 @@ function PrivacyNote({ email }: { email: string }) {
         <BiText text={APPLY.privacy} />
         {email && (
           <>
-            <p class="form__note-more">
-              {APPLY.withdrawBefore.en}
-              {link()}
-              {APPLY.withdrawAfter.en}
-            </p>
+            <p class="form__note-more">{APPLY.withdraw.en}</p>
             <p class="zh-text" lang="zh-CN">
-              {APPLY.withdrawBefore.zh}
-              {link()}
-              {APPLY.withdrawAfter.zh}
+              {APPLY.withdraw.zh}
+            </p>
+            <p class="form__note-email">
+              <EmailLink email={email} />
             </p>
           </>
         )}

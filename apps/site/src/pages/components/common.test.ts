@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { EmailLink, EmailText, fallbackLang, txt } from './common';
+import { BiText, EmailLink, EmailText, MetaItem, fallbackLang, txt } from './common';
+import { RichText } from './RichText';
+
+describe('An email address in a sentence', () => {
+  it('stays plain text in BiText, in editor text and in meta lines', () => {
+    // No inline block and no break after the @: the browser's find then matches the address with the words around it,
+    // and the address moves to the next line whole while it fits instead of breaking at its @.
+    // 没有行内块，@ 之后也没有换行点：这样浏览器的查找能连同前后的词一起匹配到地址，地址在放得下时整个移到下一行，而不是在 @ 处断开。
+    expect(String(BiText({ text: { en: 'Write to a@b.io.', zh: '请写信至 a@b.io。' } }))).toBe(
+      '<p>Write to a@b.io.</p><p class="zh-text" lang="zh-CN">请写信至 a@b.io。</p>',
+    );
+    expect(String(RichText({ text: 'Mail a@b.io or see https://example.com/@team' }))).toBe(
+      '<div class="prose"><p>Mail a@b.io or see <a href="https://example.com/@team" rel="noopener noreferrer nofollow" target="_blank">https://example.com/@team</a></p></div>',
+    );
+    expect(String(MetaItem({ icon: 'pin', text: 'Host: a@b.io' }))).toContain('<span>Host: a@b.io</span></span>');
+  });
+});
 
 describe('EmailText and EmailLink', () => {
   const link = (email: string) => String(EmailLink({ email }));

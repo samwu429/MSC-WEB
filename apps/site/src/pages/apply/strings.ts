@@ -34,10 +34,9 @@ export const APPLY = {
     zh: '只有以下人员能看到你的申请：主席、秘书长、你所选部门的部长，以及负责本网站的科技部部长与系统管理员。我们只会用它联系你加入部门的事，并在你提交六个月后删除。',
     en: 'Only these people can read your application: the President, the Secretary-General, the Head of each Department you choose, and the Head of Technology and the system administrator, who run this website. We use it only to contact you about joining and delete it six months after you send it.',
   },
-  /** The sentence around the contact email: the text before the link, then after it. */
-  /** 联系邮箱所在的句子：链接之前的文字与之后的文字。 */
-  withdrawBefore: { zh: '如需修改或撤回申请，请发邮件至 ', en: 'To change or withdraw your application, email ' },
-  withdrawAfter: { zh: '。', en: '.' },
+  /** The line above the contact email, which has a line of its own below both languages. */
+  /** 联系邮箱上方的一句；邮箱在两种语言之下单独占一行。 */
+  withdraw: { zh: '如需修改或撤回申请，请发邮件至：', en: 'To change or withdraw your application, email:' },
   submit: { zh: '提交申请', en: 'Send application' },
 
   errorSummaryTitle: { zh: '请修改以下内容', en: 'Please fix the following' },

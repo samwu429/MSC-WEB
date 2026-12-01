@@ -257,7 +257,10 @@ describe.skipIf(!sqlite)('test review pages', () => {
     expect(list).toContain('<p class="course__text" lang="zh-CN">入门课程。</p>');
     expect(list).not.toContain('course__text zh-text');
     expect(list).toContain('<span class="doc-item__meta"><span lang="zh-CN">计算机编程导论</span></span>');
-    expect(list).toContain(' · In person · <span lang="zh-CN">学生中心</span></p>');
+    // A no-break space keeps each dot with the part before it, and the mode is an inline span that never wraps, so no
+    // line starts with a dot.
+    // 不换行空格让每个圆点紧跟前一部分，方式是不换行的行内 span，因此不会有一行以圆点开头。
+    expect(list).toContain('\u00a0· <span class="session-row__mode">In person</span>\u00a0· <span lang="zh-CN">学生中心</span></p>');
 
     const page = await html('/reviews/csc108h5');
     expect(page).toContain('<p class="page-hero__lead"><strong><span lang="zh-CN">计算机编程导论</span></strong></p>');
@@ -266,5 +269,37 @@ describe.skipIf(!sqlite)('test review pages', () => {
     expect(page).toContain('Week 6 slides</a>');
     expect(page).toContain('<a class="material" href="https://drive.example.com/mock" target="_blank" rel="noopener noreferrer" lang="zh-CN">');
     expect(page).toContain('模拟题</a>');
+  });
+
+  it('keeps a room number with its building and leaves the rest of a place, and email addresses, as plain text', async () => {
+    // "DV 2072" never splits, while every other space in a place is still a place to wrap: a whole place joined into one
+    // word could be wider than the line and be broken inside a word. A longer word, a longer number (a Zoom meeting ID)
+    // and a word inside an address are not joined. An address in a heading, a place or a label stays plain text, so the
+    // browser's find matches it with the words around it.
+    // "DV 2072" 不会被拆开，地点中的其他空格仍可换行：整个地点连成一个词可能比一行更宽，从而在词中间被断开。更长的词、更长的数字
+    // （Zoom 会议号）以及地址中的词不会被连接。标题、地点或资料名称中的地址保持为普通文字，因此浏览器的查找能连同前后的词一起匹配到它。
+    const course = seedCourse(test.d1, { code: 'CSC108H5', title: { zh: '计算机编程导论', en: 'Introduction to Computer Programming' } });
+    const near = seedSession(test.d1, {
+      courseId: course,
+      term: '2026-fall',
+      startsAt: '2026-10-30T18:00',
+      title: { zh: '', en: 'Questions to help@utmmsc.ca' },
+      location: { zh: '', en: 'DV 2072  and Zoom' },
+    });
+    seedSession(test.d1, { courseId: course, term: '2026-fall', startsAt: '2026-11-06T18:00', location: { zh: '', en: 'Deerfield Hall DH 2080 (north doors)' } });
+    seedSession(test.d1, { courseId: course, term: '2026-fall', startsAt: '2026-11-13T18:00', location: { zh: '', en: 'Host: host@utmmsc.ca' } });
+    seedSession(test.d1, { courseId: course, term: '2026-fall', startsAt: '2026-11-20T18:00', location: { zh: '', en: 'Instructional Building 110, Rm. 2072' } });
+    seedSession(test.d1, { courseId: course, term: '2026-fall', startsAt: '2026-11-27T18:00', location: { zh: '', en: 'Level 2, Room #2072, (DH) 2080, Zoom 81234567890, utmmsc.ca 3' } });
+    seedMaterial(test.d1, { sessionId: near, url: 'https://drive.example.com/week6', kind: 'slides', label: { zh: '', en: 'Ask slides@utmmsc.ca' } });
+
+    const page = await html('/reviews/csc108h5');
+    expect(page).toContain('\u00a0· <span>DV\u00a02072  and Zoom</span></p>');
+    expect(page).toContain('\u00a0· <span>Deerfield Hall DH\u00a02080 (north doors)</span></p>');
+    expect(page).toContain('\u00a0· <span>Host: host@utmmsc.ca</span></p>');
+    expect(page).toContain('\u00a0· <span>Instructional Building 110, Rm.\u00a02072</span></p>');
+    expect(page).toContain('\u00a0· <span>Level\u00a02, Room\u00a0#2072, (DH)\u00a02080, Zoom 81234567890, utmmsc.ca 3</span></p>');
+    expect(page).toContain('Questions to help@utmmsc.ca</h3>');
+    expect(page).toContain('Ask slides@utmmsc.ca</a>');
+    expect(page).not.toContain('email-run');
   });
 });

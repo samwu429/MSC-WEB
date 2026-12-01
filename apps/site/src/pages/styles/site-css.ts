@@ -34,7 +34,7 @@
  *               .profile__email (the address in the email button, which may wrap)
  *               (a missing photo is a .profile__photo.person__monogram)
  *   Department  .dept .dept__head .dept__name .dept__text .dept__people (the About page's outline of Article 4)
- *   Reviews     .course .course__head .course__code .course__title .course__text .course__sessions .session-row .session-row__main .session-row__label .session-row__when .session-row__actions .materials .material
+ *   Reviews     .course .course__head .course__code .course__title .course__text .course__sessions .session-row .session-row__main .session-row__label .session-row__when .session-row__mode .session-row__actions .materials .material
  *   Tabs        .tabs .tab (aria-current="page" marks the active tab)
  *   Detail      .detail .detail__aside .detail__cover .info-list .info-list__row .info-list__label .info-list__value .backlink
  *   Gallery     .gallery .gallery__item
@@ -46,7 +46,7 @@
  *   Forms       .form (a form, or the notice in its place, at most 640px wide) .form__field .form__label .form__hint .form__error
  *               .form__control (an input, select or textarea) .form__control--select .form__control--textarea .form__pair (two fields side by side from 641px)
  *               .form__summary (the error summary, a .notice--error that takes the focus) .form__summary-title .form__summary-list
- *               .form__note .form__note-more (who reads what is sent) .form__actions .form__trap (the honeypot, moved off-screen rather than hidden)
+ *               .form__note .form__note-more (who reads what is sent) .form__note-email (the address to write to, on a line of its own) .form__actions .form__trap (the honeypot, moved off-screen rather than hidden)
  *   Misc        .notice .notice--integrity .notice--error .notice__links (a row of links under a notice's text) .empty .cta-band .cta-band__inner .pager
  *
  * Our People lists everyone as the same tile, one size per page set by --tile and --gap on .people-grid: 176px on
@@ -63,33 +63,77 @@
  * 基础的 .person__monogram 规则也用于个人页面上缺少照片时的显示，因此只属于方块的姓名首字规则都限定在 .person 之下。
  *
  * No page scrolls sideways at any width from 280px (the cover screen of a folding phone) up, even with long contact
- * details. A word too long for its line, such as an email address in an event's summary, breaks instead of running
- * out of its box (overflow-wrap: break-word on the body). Where a grid or flex column would otherwise grow to fit
- * such a word, the text gets overflow-wrap: anywhere, which lets the column narrow too (the footer lists, the form's
- * privacy note, the About page's contact list, a person's email button, a course card's text and everything written
- * in the editor, which is .prose), and EmailText lets an address wrap after its @ first. The form's grid uses a
- * minmax(0, 1fr) track, so nothing inside it can widen the form past a phone screen. In the footer, the brand and the
- * contact column share what the two link lists leave (1.5fr each), the brand never narrower than its one-line lockup;
- * without contact details the footer keeps 2fr for the brand. The Group's email fits on one line except from 860px to
- * about 1030px, where it wraps after the @. A button or arrow link with too little room wraps its label and keeps its
- * icon, at any width; only the header's Member Network button stays on one line. On phones the Menu button never
+ * details or with web addresses and file names in editor text. A word too long for its line, such as an email address
+ * in an event's summary, breaks instead of running out of its box (overflow-wrap: break-word on the body). Where a
+ * grid or flex column would otherwise grow to fit such a word, the text gets overflow-wrap: anywhere, which lets the
+ * column narrow too (the footer lists, the form's privacy note, the About page's contact list, a person's affiliation
+ * and email button, the announcement bar, a course card's title and text, an ended course's name, an event's or a
+ * session's details, a session's heading, a material's label, a document's title and everything written in the
+ * editor, which is .prose). An email address in a sentence is plain text, so the browser's find matches it with the
+ * words around it; it moves to the next line whole while it fits on one, and one longer than its line breaks where
+ * the line ends. An address shown on its own (EmailText) may break after its @ instead. The form, the join band, a
+ * person's details, a course's sessions and the document list use minmax(0, 1fr) tracks, so nothing inside them can
+ * widen them past a phone screen; the document list's track gives way to .grid--3 on the course list. In the footer,
+ * the brand and the contact column share what the two link lists leave (1.5fr each), the brand never narrower than its
+ * one-line lockup; without contact details the footer keeps 2fr for the brand. The Group's email fits on one line
+ * except from 860px to about 1030px, where it wraps after the @.
+ * A button with too little room wraps its label and keeps its icon, at any width: a label alone centres its lines,
+ * and a label after an icon keeps them beside it. Only the header's Member Network button stays on one line. An arrow
+ * link's arrow follows the last word of its label: a negative right margin takes back the arrow's room on the line, so
+ * it never wraps onto a line of its own, and the link's right padding holds it. On phones the Menu button never
  * shrinks and keeps 12px from the brand, which wraps instead; at 340px and below the button is a little narrower, and
- * at 300px and below it drops its icon. Text also stays inside its own box: the About page's department cards stack
- * below 440px, where two side by side would leave a word like "correspondence" no room, and never sit three to a row
- * on a phone; a review session's buttons sit beside its text only while the text keeps at least 12rem, and otherwise
- * move below it.
- * 从 280px（折叠屏手机的外屏）起，任何宽度下页面都不会横向滚动，联系方式很长时也是如此。一行放不下的长单词（例如活动简介中的电子邮件地址）
- * 会断开，而不会超出方框（body 上的 overflow-wrap: break-word）。网格或弹性布局中原本会为容纳这种单词而变宽的栏，其中的文字使用
- * overflow-wrap: anywhere，让栏也能变窄（页脚列表、表单的隐私说明、关于页面的联系方式列表、个人页面的邮件按钮、课程卡片的文字，
- * 以及所有在编辑器中写的文字，即 .prose），并由 EmailText 让地址优先在 @ 之后换行。表单的网格使用 minmax(0, 1fr) 轨道，
- * 因此其中任何内容都不会把表单撑得比手机屏幕还宽。页脚中，品牌一栏与联系方式一栏平分两列链接之外的空间（各 1.5fr），品牌一栏不会窄于
- * 单行的标志；没有联系方式时，品牌一栏仍为 2fr。联盟邮箱只在 860px 到约 1030px 之间会在 @ 之后换行，其他宽度都排在一行。
- * 按钮或箭头链接空间不够时，在任何宽度下都会让文字换行并保留图标；只有页眉的 Member Network 按钮始终排在一行。手机上 Menu 按钮
- * 不会被压缩，并与品牌标志保持 12px 的间距，由品牌标志换行；在 340px 及以下按钮略窄，在 300px 及以下不显示图标。文字也不会超出
- * 自己的方框：关于页面的部门卡片在 440px 以下上下排列，因为两张并排时 "correspondence" 这样的单词放不下，并且在手机上每行最多两张；
- * 复习场次的按钮只有在文字仍能保留至少 12rem 时才排在文字旁边，否则移到文字下方。
+ * at 300px and below it drops its icon. Its panel hangs from the header's bottom edge, lined up with the button, so it
+ * never covers the brand however many lines the brand takes. It is at most as tall as the screen below the header,
+ * and a scroll past its end scrolls the page, so when an announcement or the topbar pushes the header down its last
+ * link still comes into view once the header sticks to the top; while it is open, a pull down at the top of the page
+ * does not reload it. Its width and its section links follow the browser's text size, like their sub-pages. The
+ * desktop header needs 1080px at the browser's default text size and 67.5em with a larger one; the Menu button shows
+ * until then. From about 19px text the header and the topbar may grow past the 1200px column, up to 62.5rem, so their
+ * row still fits on one line.
+ * Text also stays inside its own box: the About page's department cards stack below 440px, where two side by side
+ * would leave a word like "correspondence" no room, and never sit three to a row on a phone; a review session's
+ * buttons sit beside its text only while the text keeps at least 12rem (and 12em of its own size, for a small browser
+ * font), and otherwise move below it; on a session's line the mode never wraps, a room number stays with its
+ * building, and no line starts with a dot. A photo's caption taller than its photo makes the tile taller instead of
+ * being cut off, and the photo fills the taller tile. The keyboard focus ring of a photo's link is drawn around its
+ * tile, which would clip a ring around the link itself.
+ * English text takes its quotation marks, apostrophes, middle dot and ellipsis from a Latin font ("Latin
+ * Punctuation"), because the Chinese fonts listed first draw them full-width ("I’ m"); Chinese text (:lang(zh))
+ * keeps the Chinese fonts' own. A printed page shows the photo banner, the purple bands and the gold Join band as
+ * dark text on white, whether or not the print dialog prints backgrounds; without backgrounds only chips, date badges
+ * and photo captions keep their fill. Chinese lines and the Past chip print darker than on screen. Cards, stats,
+ * people, info rows and session rows are not split across pages, a heading stays with what follows it, and the home
+ * page's stats stay with their title. A person's email and profile link print as plain text under Contact.
+ * 从 280px（折叠屏手机的外屏）起，任何宽度下页面都不会横向滚动，联系方式很长、编辑者的文字中有网址或文件名时也是如此。一行放不下的
+ * 长单词（例如活动简介中的电子邮件地址）会断开，而不会超出方框（body 上的 overflow-wrap: break-word）。网格或弹性布局中原本会为
+ * 容纳这种单词而变宽的栏，其中的文字使用 overflow-wrap: anywhere，让栏也能变窄（页脚列表、表单的隐私说明、关于页面的联系方式列表、
+ * 个人页面的单位与邮件按钮、公告栏、课程卡片的标题与文字、已结束课程的名称、活动或复习场次的信息、场次的标题、资料的名称、文件的标题，
+ * 以及所有在编辑器中写的文字，即 .prose）。句子中的电子邮件地址是普通文字，因此浏览器的查找能连同前后的词一起匹配到它；
+ * 它在一行放得下时整个移到下一行，比一行还长时在行末断开。单独显示的地址（EmailText）则可以在 @ 之后换行。表单、加入色带、
+ * 个人页面的信息、课程的场次与文件列表使用 minmax(0, 1fr) 轨道，因此其中任何内容都不会把它们撑得比手机屏幕还宽；在课程列表上，
+ * 文件列表的轨道让位于 .grid--3。页脚中，品牌一栏与联系方式一栏平分两列链接之外的空间（各 1.5fr），品牌一栏不会窄于单行的标志；
+ * 没有联系方式时，品牌一栏仍为 2fr。联盟邮箱只在 860px 到约 1030px 之间会在 @ 之后换行，其他宽度都排在一行。
+ * 按钮空间不够时，在任何宽度下都会让文字换行并保留图标：只有文字时各行居中，文字在图标之后时各行紧靠图标。只有页眉的 Member Network 按钮
+ * 始终排在一行。箭头链接的箭头紧跟文字的最后一个词：负的右外边距收回箭头在行中占的宽度，因此箭头不会单独换到下一行，由链接的
+ * 右内边距为它留出位置。手机上 Menu 按钮不会被压缩，并与品牌标志保持 12px 的间距，由品牌标志换行；在 340px 及以下按钮略窄，
+ * 在 300px 及以下不显示图标。菜单面板从页眉的下边缘展开，并与按钮右侧对齐，因此无论品牌标志占几行都不会被遮住。面板最高为页眉
+ * 以下的屏幕高度，滚动到面板末端后继续滚动会滚动页面，因此公告或工具栏把页眉往下推时，页眉一旦固定在顶部，最后一个链接仍会进入视野；
+ * 面板打开时，在页面顶部下拉不会刷新页面。面板的宽度与各栏目链接和子页面一样随浏览器字号变化。桌面版页眉在浏览器默认字号下需要
+ * 1080px，字号调大时需要 67.5em；在此之前显示 Menu 按钮。字号约 19px 起，页眉与工具栏可以超出 1200px 的版心，最宽到 62.5rem，
+ * 因此整行仍排得下。
+ * 文字也不会超出自己的方框：关于页面的部门卡片在 440px 以下上下排列，因为两张并排时 "correspondence" 这样的单词放不下，并且在手机上
+ * 每行最多两张；复习场次的按钮只有在文字仍能保留至少 12rem（浏览器字号很小时为文字自身的 12em）时才排在文字旁边，否则移到文字下方；
+ * 场次信息行中的方式不会换行，房间号不会与楼号分开，也不会有一行以圆点开头。照片说明比照片还高时，方块随之变高而不会截断说明，
+ * 照片铺满变高的方块。用键盘聚焦照片的链接时，焦点框画在方块外围，因为方块会裁掉画在链接本身周围的焦点框。
+ * 英文文字中的引号、撇号、间隔点与省略号取自拉丁字体（"Latin Punctuation"），因为排在前面的中文字体会把它们画成全角（"I’ m"）；
+ * 中文文字（:lang(zh)）仍使用中文字体自己的标点。打印时，无论打印对话框是否打印背景，大图横幅、紫色色带与金色的加入色带都显示为
+ * 白底深色文字；不打印背景时只有标签、日期徽章与照片说明保留底色。中文辅助文字与 "Past" 标签打印得比屏幕上更深。卡片、数据、
+ * 人物、信息行与场次不会被分页拆开，标题与其后的内容在同一页，首页的数据与其标题也在同一页。个人页面的邮箱与主页链接以普通文字
+ * 打印在 "Contact" 标题下。
  */
 export const SITE_CSS = `
+@font-face { font-family: "Latin Punctuation"; src: local("Segoe UI"), local("SegoeUI"), local("Helvetica Neue"), local("HelveticaNeue"), local("Arial"), local("ArialMT"), local("Roboto"), local("Roboto-Regular"); unicode-range: U+00B7, U+2018-2019, U+201C-201D, U+2026; }
+@font-face { font-family: "Latin Punctuation"; font-weight: 700; src: local("Segoe UI Bold"), local("SegoeUI-Bold"), local("Helvetica Neue Bold"), local("HelveticaNeue-Bold"), local("Arial Bold"), local("Arial-BoldMT"), local("Roboto Bold"), local("Roboto-Bold"); unicode-range: U+00B7, U+2018-2019, U+201C-201D, U+2026; }
 :root {
   --purple-950: #1d0b33;
   --purple-900: #2b1149;
@@ -112,7 +156,8 @@ export const SITE_CSS = `
   --line-strong: #cbc7d4;
   --zh: #9a96a3;
   --red-700: #b42318;
-  --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-zh: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Latin Punctuation", var(--font-zh);
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
   --container: 1200px;
   color-scheme: light;
@@ -137,6 +182,7 @@ a { color: var(--purple-700); text-underline-offset: 3px; }
 a:hover { color: var(--purple-900); }
 :focus-visible { outline: 3px solid var(--gold-500); outline-offset: 2px; }
 h1, h2, h3, h4 { margin: 0; color: var(--purple-900); font-family: var(--font-sans); font-weight: 700; line-height: 1.3; }
+:lang(zh) { font-family: var(--font-zh); }
 h1 { font-size: clamp(2rem, 4vw, 2.8rem); }
 h2 { font-size: clamp(1.6rem, 2.8vw, 2.1rem); }
 h3 { font-size: 1.15rem; }
@@ -181,12 +227,13 @@ p + .zh-text, .prose + .zh-text { margin-top: 2px; }
 .section-title { margin: 0; }
 .section-lead { margin-top: 10px; color: var(--muted); font-size: 1.02rem; }
 .section-link { font-weight: 700; white-space: nowrap; }
-.link-arrow { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; text-decoration: none; }
+.link-arrow { display: inline-block; padding-right: 22px; font-weight: 700; text-decoration: none; }
 .link-arrow:hover { text-decoration: underline; }
-.link-arrow svg { width: 16px; height: 16px; flex: none; }
+.link-arrow svg { display: inline; width: 16px; height: 16px; margin: 0 -22px 0 6px; vertical-align: -0.125em; }
 
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 24px; border: 2px solid transparent; border-radius: 999px; font: inherit; font-weight: 700; font-size: 0.95rem; line-height: 1.2; text-decoration: none; text-wrap: balance; cursor: pointer; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 24px; border: 2px solid transparent; border-radius: 999px; font: inherit; font-weight: 700; font-size: 0.95rem; line-height: 1.2; text-align: center; text-decoration: none; text-wrap: balance; cursor: pointer; transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
 .btn svg { width: 18px; height: 18px; flex: none; }
+.btn:has(> svg) { text-align: start; }
 .btn--primary { background: var(--purple-700); color: #fff; }
 .btn--primary:hover { background: var(--purple-900); color: #fff; }
 .btn--gold { background: var(--gold-500); color: var(--purple-950); }
@@ -232,6 +279,7 @@ p + .zh-text, .prose + .zh-text { margin-top: 2px; }
 .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .meta__item { display: inline-flex; align-items: flex-start; gap: 7px; color: var(--muted); font-size: 0.9rem; line-height: 1.45; }
 .meta__item svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--purple-600); }
+.meta__item > span { min-width: 0; overflow-wrap: anywhere; }
 
 .datebox { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; min-width: 56px; padding: 6px 8px; background: var(--purple-700); color: #fff; text-align: center; line-height: 1.05; }
 .datebox__month { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; opacity: 0.85; }
@@ -240,15 +288,16 @@ p + .zh-text, .prose + .zh-text { margin-top: 2px; }
 .topbar { display: none; background: var(--white); border-bottom: 1px solid var(--line); color: var(--muted); font-size: 0.8rem; }
 .topbar__inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 34px; }
 .topbar__links { display: flex; align-items: center; }
-.topbar__links a { display: inline-flex; align-items: center; gap: 5px; padding: 0 12px; color: var(--ink-soft); text-decoration: none; }
+.topbar__links a { display: inline-flex; align-items: center; gap: 5px; padding: 0 12px; color: var(--ink-soft); text-decoration: none; white-space: nowrap; }
 .topbar__links a + a { border-left: 1px solid var(--line-strong); }
 .topbar__links a:last-child { padding-right: 0; }
 .topbar__links a:hover { color: var(--purple-700); text-decoration: underline; }
 .topbar__note { display: inline-flex; align-items: center; gap: 5px; padding-right: 12px; color: var(--muted); }
-.topbar__note svg { width: 13px; height: 13px; }
+.topbar__note svg { width: 13px; height: 13px; flex: none; }
 .topbar__zh { margin-left: 6px; color: var(--zh); font-size: 0.9em; }
 .site-header { position: sticky; top: 0; z-index: 50; background: var(--white); border-bottom: 1px solid var(--line); box-shadow: 0 2px 0 rgba(43, 17, 73, 0.04); }
-.site-header__inner { display: flex; align-items: center; gap: 40px; min-height: 72px; }
+.site-header__inner { position: relative; display: flex; align-items: center; gap: 40px; min-height: 72px; }
+.container:is(.topbar__inner, .site-header__inner) { max-width: max(var(--container), 62.5rem); }
 .brand { display: inline-flex; align-items: center; gap: 12px; color: var(--purple-900); text-decoration: none; }
 .brand:hover { color: var(--purple-900); }
 .brand__mark { width: 42px; height: 33px; flex: none; }
@@ -266,7 +315,7 @@ p + .zh-text, .prose + .zh-text { margin-top: 2px; }
 .site-nav__link:not(:has(.zh)) { padding-bottom: calc(0.78rem + 1px); }
 .site-nav__label { display: inline-flex; flex-direction: column; line-height: 1.15; }
 .site-nav__label .zh { font-size: 0.6rem; }
-.site-nav__link--parent svg { width: 15px; height: 15px; }
+.site-nav__link--parent svg { width: 15px; height: 15px; flex: none; }
 .site-nav__link--parent:has(.zh) svg { margin-bottom: calc(0.78rem + 1px); }
 .site-nav__menu { position: absolute; left: -18px; top: 100%; z-index: 60; min-width: 230px; visibility: hidden; opacity: 0; transition: opacity 0.12s ease, visibility 0.12s; }
 .site-nav__item:hover .site-nav__menu, .site-nav__item:focus-within .site-nav__menu { visibility: visible; opacity: 1; }
@@ -276,27 +325,29 @@ p + .zh-text, .prose + .zh-text { margin-top: 2px; }
 .site-nav__menu-link[aria-current] { color: var(--purple-700); background: var(--purple-50); }
 .header-actions { display: none; align-items: center; gap: 10px; margin-left: auto; }
 .header-actions .btn { white-space: nowrap; }
-.mobile-nav { position: relative; flex: none; margin-left: auto; }
+.mobile-nav { flex: none; margin-left: auto; }
 .mobile-nav > summary { display: inline-flex; align-items: center; white-space: nowrap; gap: 8px; padding: 8px 16px; border-radius: 999px; background: var(--purple-700); color: #fff; font-weight: 700; cursor: pointer; list-style: none; }
 .mobile-nav > summary::-webkit-details-marker { display: none; }
 .mobile-nav > summary svg { width: 18px; height: 18px; flex: none; }
-.mobile-nav__panel { position: absolute; right: 0; top: calc(100% + 12px); width: min(88vw, 330px); max-height: calc(100vh - 84px); max-height: calc(100dvh - 84px); overflow-y: auto; overscroll-behavior: contain; padding: 8px 0; background: var(--white); border-top: 3px solid var(--purple-700); box-shadow: 0 16px 36px rgba(43, 17, 73, 0.2); }
-.mobile-nav__panel a { display: block; padding: 12px 20px; color: var(--ink); font-weight: 600; text-decoration: none; }
+.mobile-nav__panel { position: absolute; right: 24px; top: 100%; width: min(88vw, 20.625rem); max-height: calc(100vh - 100% - 16px); max-height: calc(100dvh - 100% - 16px); overflow-y: auto; padding: 8px 0; background: var(--white); border-top: 3px solid var(--purple-700); box-shadow: 0 16px 36px rgba(43, 17, 73, 0.2); }
+.mobile-nav__panel a { display: block; padding: 12px 20px; color: var(--ink); font-size: 1rem; font-weight: 600; text-decoration: none; }
 .mobile-nav__panel a:hover, .mobile-nav__panel a[aria-current] { background: var(--grey); color: var(--purple-700); }
 .mobile-nav__sub { display: grid; margin: 0 0 4px 20px; border-left: 2px solid var(--line); }
 .mobile-nav__sub a { padding: 9px 16px; font-size: 0.95rem; font-weight: 500; }
 .mobile-nav__panel hr { margin: 8px 0; }
-@media (min-width: 1080px) {
+:root:has(.mobile-nav[open]) { overscroll-behavior-y: contain; }
+@media (min-width: 1080px) and (min-width: 67.5em) {
   .topbar { display: block; }
   .site-nav, .header-actions { display: flex; }
   .mobile-nav { display: none; }
 }
-@media (min-width: 1080px) and (hover: none) {
+@media (min-width: 1080px) and (min-width: 67.5em) and (hover: none) {
   .site-nav, .header-actions { display: none; }
   .mobile-nav { display: block; }
 }
 
 .announcement { background: var(--purple-900); color: #fff; font-size: 0.9rem; }
+.announcement__text { overflow-wrap: anywhere; }
 .announcement__text p { margin: 0; }
 .announcement .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; min-height: 42px; padding-top: 8px; padding-bottom: 8px; text-align: center; }
 .announcement a { color: var(--gold-500); }
@@ -439,8 +490,8 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
 .profile { display: grid; gap: 32px 48px; grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 760px) { .profile { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); } }
 .profile__photo { width: 100%; max-width: 360px; aspect-ratio: 4 / 5; object-fit: cover; background: var(--purple-100); border-bottom: 4px solid var(--purple-700); }
-.profile__body { display: grid; gap: 20px; align-content: start; max-width: 720px; }
-.profile__affiliation { color: var(--purple-700); font-size: 1.1rem; font-weight: 700; }
+.profile__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-content: start; max-width: 720px; }
+.profile__affiliation { color: var(--purple-700); font-size: 1.1rem; font-weight: 700; overflow-wrap: anywhere; }
 .profile__bio { font-size: 1.05rem; line-height: 1.85; }
 .profile__contact { padding-top: 20px; border-top: 1px solid var(--line); }
 .profile__contact-title { margin-bottom: 12px; font-size: 1rem; }
@@ -458,21 +509,22 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
 .course__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding: 18px 24px; background: var(--purple-50); border-bottom: 1px solid var(--line); }
 .course__code { color: var(--purple-800); font-family: var(--font-mono); font-size: 1.3rem; font-weight: 800; text-decoration: none; }
 .course__code:hover { text-decoration: underline; }
-.course__title { color: var(--ink-soft); font-size: 0.95rem; font-weight: 600; }
+.course__title { min-width: 0; color: var(--ink-soft); font-size: 0.95rem; font-weight: 600; overflow-wrap: anywhere; }
 .course__text { padding: 14px 24px 0; color: var(--muted); font-size: 0.92rem; overflow-wrap: anywhere; }
-.course__sessions { display: grid; }
-.session-row { display: grid; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--line); }
+.course__sessions { display: grid; grid-template-columns: minmax(0, 1fr); }
+.session-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 16px 24px; border-top: 1px solid var(--line); }
 .session-row:first-child { border-top: 0; }
 @media (min-width: 640px) {
   .session-row { display: flex; flex-wrap: wrap; align-items: center; }
-  .session-row__main { flex: 1 1 12rem; }
+  .session-row__main { flex: 1 1 max(12rem, 12em); }
 }
-.session-row__main { display: grid; gap: 4px; }
-.session-row__label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; color: var(--purple-900); }
-.session-row__when { color: var(--muted); font-size: 0.9rem; }
+.session-row__main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; min-width: 0; }
+.session-row__label { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 700; color: var(--purple-900); overflow-wrap: anywhere; }
+.session-row__when { color: var(--muted); font-size: 0.9rem; overflow-wrap: anywhere; }
+.session-row__mode { white-space: nowrap; }
 .session-row__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .materials { display: flex; flex-wrap: wrap; gap: 8px; }
-.material { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--white); color: var(--purple-700); font-size: 0.85rem; font-weight: 700; text-decoration: none; }
+.material { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 1px solid var(--line-strong); border-radius: 18px; border-radius: calc(0.5lh + 7px); background: var(--white); color: var(--purple-700); font-size: 0.85rem; font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
 .material:hover { border-color: var(--purple-700); background: var(--purple-50); }
 .material svg { width: 15px; height: 15px; flex: none; }
 
@@ -490,20 +542,23 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
 .backlink svg { width: 16px; height: 16px; transform: rotate(180deg); }
 
 .gallery { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
-.gallery__item { position: relative; margin: 0; overflow: hidden; background: var(--purple-100); }
-.gallery__item img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.3s ease; }
+.gallery__item { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0; overflow: hidden; background: var(--purple-100); }
+.gallery__item > * { grid-area: 1 / 1; }
+.gallery__item img { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.3s ease; }
 .gallery__item a:hover img { transform: scale(1.03); }
-.gallery__item figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 14px 10px; background: linear-gradient(0deg, rgba(29, 11, 51, 0.75), rgba(29, 11, 51, 0)); color: #fff; font-size: 0.88rem; font-weight: 600; pointer-events: none; }
+.gallery__item figcaption { position: relative; align-self: end; padding: 28px 14px 10px; background: linear-gradient(0deg, rgba(29, 11, 51, 0.75), rgba(29, 11, 51, 0)); background: linear-gradient(0deg, rgba(29, 11, 51, 0.75), rgba(29, 11, 51, 0.75) max(0px, 100% - 96px), rgba(29, 11, 51, 0)); color: #fff; font-size: 0.88rem; font-weight: 600; pointer-events: none; }
+.gallery__item:has(> a:focus-visible) { outline: 3px solid var(--gold-500); outline-offset: 2px; }
 
 .doc-group + .doc-group { margin-top: 36px; }
 .doc-group h3 { margin-bottom: 14px; }
 .doc-list { display: grid; gap: 8px; list-style: none; }
+:where(.doc-list) { grid-template-columns: minmax(0, 1fr); }
 .doc-item { position: relative; display: flex; align-items: center; gap: 16px; padding: 14px 18px; background: var(--white); border: 1px solid var(--line); border-left: 4px solid var(--purple-700); }
 .doc-item:hover { background: var(--purple-50); }
 .doc-item__icon { display: grid; place-items: center; flex: none; color: var(--purple-700); }
 .doc-item__icon svg { width: 24px; height: 24px; }
-.doc-item__body { display: grid; gap: 2px; min-width: 0; }
-.doc-item__title { color: var(--ink); font-weight: 700; text-decoration: none; }
+.doc-item__body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; min-width: 0; }
+.doc-item__title { color: var(--ink); font-weight: 700; text-decoration: none; overflow-wrap: anywhere; }
 .doc-item__title::after { content: ""; position: absolute; inset: 0; }
 .doc-item__meta { color: var(--muted); font-size: 0.85rem; }
 
@@ -548,6 +603,7 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
 .form__note svg { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--purple-700); }
 .form__note > div { overflow-wrap: anywhere; }
 .form__note-more { margin-top: 10px; }
+.form__note-email { margin-top: 6px; }
 .form__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .form__trap { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
 
@@ -561,7 +617,7 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
 .cta-band__action { display: grid; justify-items: start; }
 .cta-band .mobile-note { color: var(--purple-900); }
 .cta-band { background: var(--gold-500); color: var(--purple-950); }
-.cta-band__inner { display: grid; gap: 24px; padding-top: 48px; padding-bottom: 48px; }
+.cta-band__inner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 48px; padding-bottom: 48px; }
 .cta-band h2 { color: var(--purple-950); }
 .cta-band .section-lead { max-width: 680px; color: var(--purple-900); }
 .cta-band .btn--ghost { border-color: var(--purple-900); color: var(--purple-900); }
@@ -583,7 +639,7 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
 .ended-list a { display: inline-flex; gap: 6px; align-items: baseline; color: var(--ink-soft); text-decoration: none; }
 .ended-list a:hover { color: var(--purple-700); text-decoration: underline; }
 .ended-list__code { font-family: var(--font-mono); font-weight: 700; }
-.ended-list__name { color: var(--muted); }
+.ended-list__name { min-width: 0; color: var(--muted); overflow-wrap: anywhere; }
 
 .pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 36px; }
 
@@ -616,6 +672,7 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
 @media (max-width: 640px) {
   .container { padding: 0 18px; }
   .site-header__inner { gap: 12px; }
+  .mobile-nav__panel { right: 18px; }
   .partner-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .dept__people { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(11.25rem, 34%)), 1fr)); gap: 12px; }
   .person__monogram { font-size: 2.4rem; }
@@ -652,6 +709,27 @@ a.partner:hover { border-color: var(--purple-700); color: var(--purple-700); }
 
 @media print {
   .topbar, .site-header, .site-footer, .announcement, .btn, .mobile-nav { display: none !important; }
+  .profile__contact { break-inside: avoid; }
+  .profile__contact .btn { display: inline-flex !important; min-height: 0; padding: 0; border: 0; }
   body { background: #fff; }
+  .hero, .page-hero, .intro-band, .tab { min-height: 0; background: none; color: var(--ink-soft); }
+  .hero::after, .hero__photo { display: none; }
+  .hero__title, .hero__tagline, .intro-band .hero__intro, .page-hero h1, .page-hero h2, .tab[aria-current="page"] { color: var(--purple-900); }
+  .hero__subtitle, .page-hero .page-hero__lead, .page-hero .meta__item, .page-hero .backlink, .page-hero .notice { color: var(--ink-soft); }
+  .hero__eyebrow, .intro-band__mark, .intro-band .hero__intro a, .page-hero .eyebrow, .page-hero .doc-link, .page-hero .notice strong, .page-hero .notice svg, .page-hero .meta__item svg, .page-hero a:not(.btn):not(.tab):not(.backlink) { color: var(--purple-700); }
+  .hero .zh, .hero .zh-text, .page-hero .zh, .page-hero .zh-text, .intro-band .zh-text, .intro-band .hero__intro.zh-text, .cta-band .zh, .cta-band .zh-text { color: var(--zh); }
+  .tab[aria-current="page"] { text-decoration: underline; }
+  :root { --zh: var(--muted); }
+  .chip--past { color: var(--ink-soft); }
+  .cta-band { background: none; }
+  .chip, .datebox, .gallery__item figcaption { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .card { overflow: visible; }
+  .card, .stat, .person, .partner, .profile__photo, .info-list__row, .session-row, .section-head { break-inside: avoid; }
+  h2, h3 { break-inside: avoid; break-after: avoid; }
+  .section:has(> .container > .stats) { padding-bottom: 0; }
+}
+
+@media print and (min-height: 32em) {
+  .container:has(> .stats) { break-inside: avoid; }
 }
 `;

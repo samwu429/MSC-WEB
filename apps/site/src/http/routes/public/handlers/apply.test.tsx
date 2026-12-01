@@ -220,8 +220,14 @@ describe.skipIf(!sqlite)('Department application form', () => {
     it('adds the way to change or withdraw an application once the Group has a contact email', async () => {
       await saveSettings({ contact: { email: 'hello@utmmsc.com' } });
       const main = mainOf((await get('/apply')).html);
-      expect(main).toContain('<p class="form__note-more">To change or withdraw your application, email <a href="mailto:hello@utmmsc.com">hello@<wbr aria-hidden="true"/>utmmsc.com</a>.</p>');
-      expect(main).toContain('<p class="zh-text" lang="zh-CN">如需修改或撤回申请，请发邮件至 <a href="mailto:hello@utmmsc.com">hello@<wbr aria-hidden="true"/>utmmsc.com</a>。</p>');
+      // The address has a line of its own below both languages, where it breaks only when it is wider than the note:
+      // after its @, and inside its domain only where the domain alone is wider than the note.
+      // 地址在两种语言之下单独占一行，只有比说明栏更宽时才换行：在 @ 之后；只有域名本身比说明栏还宽时才会从域名中间断开。
+      expect(main).toContain(
+        '<p class="form__note-more">To change or withdraw your application, email:</p><p class="zh-text" lang="zh-CN">如需修改或撤回申请，请发邮件至：</p>' +
+          '<p class="form__note-email"><a href="mailto:hello@utmmsc.com">hello@<wbr aria-hidden="true"/>utmmsc.com</a></p>',
+      );
+      expect(main.match(/mailto:/g)).toHaveLength(1);
     });
 
     it('shows that applications are closed, without the form, while the switch is off', async () => {

@@ -15,6 +15,14 @@ function pad(value: number): string {
   return String(value).padStart(2, '0');
 }
 
+/**
+ * In English a no-break space joins a month to its day and a time to its AM or PM, so a narrow line breaks between
+ * the parts of a date and time ("Sat, Oct 17" / "1:00 PM–4:00 PM") and never inside one ("Oct" / "17", "9:00" / "PM").
+ * 英文中月份与日期、时间与 AM/PM 之间用不换行空格连接，因此较窄的行只会在日期时间的各部分之间换行（"Sat, Oct 17" / "1:00 PM–4:00 PM"），
+ * 不会把其中一部分拆开（"Oct" / "17"、"9:00" / "PM"）。
+ */
+const NO_BREAK_SPACE = '\u00a0';
+
 /** "10月25日 周日" or "Sun, Oct 25", with the year added when it is not the current one. */
 /** "10月25日 周日" 或 "Sun, Oct 25"；不是当年时加上年份。 */
 export function formatDate(date: WallDate, locale: Locale, currentYear?: number): string {
@@ -24,7 +32,7 @@ export function formatDate(date: WallDate, locale: Locale, currentYear?: number)
   const weekday = weekdayOf(date);
   const showYear = currentYear !== undefined && year !== currentYear;
   if (locale === 'zh') return `${showYear ? `${year}年` : ''}${month}月${day}日 ${WEEKDAYS_ZH[weekday]}`;
-  return `${WEEKDAYS_EN[weekday]}, ${MONTHS_EN[month - 1]} ${day}${showYear ? `, ${year}` : ''}`;
+  return `${WEEKDAYS_EN[weekday]}, ${MONTHS_EN[month - 1]}${NO_BREAK_SPACE}${day}${showYear ? `, ${year}` : ''}`;
 }
 
 /** "18:30" in Chinese, "6:30 PM" in English. */
@@ -34,7 +42,7 @@ export function formatClock(time: WallTime, locale: Locale): string {
   if (locale === 'zh') return `${pad(hour)}:${pad(minute)}`;
   const suffix = hour < 12 ? 'AM' : 'PM';
   const twelve = hour % 12 === 0 ? 12 : hour % 12;
-  return `${twelve}:${pad(minute)} ${suffix}`;
+  return `${twelve}:${pad(minute)}${NO_BREAK_SPACE}${suffix}`;
 }
 
 /**
